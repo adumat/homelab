@@ -18,6 +18,10 @@ spec:
               tag: v3.4.2
             env:
               TZ: Europe/Rome
+              # v3.4.2 defaults the metrics host to "::", on which its Prometheus
+              # exporter answers 400 to every request (immich-app/immich#33466).
+              # Drop once a release ships the fix.
+              IMMICH_HOST: 0.0.0.0
               REDIS_HOSTNAME: dragonfly.database.svc.cluster.local
               REDIS_PORT: "6379"
               REDIS_DBINDEX: "1"
