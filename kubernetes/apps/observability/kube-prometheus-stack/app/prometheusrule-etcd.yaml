@@ -1,0 +1,32 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: etcd-fragmentation
+spec:
+  groups:
+    - name: etcd-fragmentation.rules
+      rules:
+        # The upstream etcdDatabaseHighFragmentationRatio fires below 50% in
+        # use once more than 100MB is in use. This cluster idles around 50% of
+        # a ~250MB database against a 2GiB quota, so it flapped while the
+        # reclaimable space was irrelevant. Measure free pages against the
+        # quota instead: that is what defrag actually wins back.
+        #
+        # Defrag by hand, one member at a time, followers first, leader last:
+        #   talosctl -n <ip> etcd defrag
+        - alert: EtcdDatabaseFragmented
+          annotations:
+            summary: >-
+              etcd on {{ $labels.instance }} holds
+              {{ $value | humanizePercentage }} of its quota in free pages
+          expr: |
+            (
+              etcd_mvcc_db_total_size_in_bytes{job=~".*etcd.*"}
+                - etcd_mvcc_db_total_size_in_use_in_bytes{job=~".*etcd.*"}
+            )
+              / etcd_server_quota_backend_bytes{job=~".*etcd.*"}
+              > 0.25
+          for: 1h
+          labels:
+            severity: warning

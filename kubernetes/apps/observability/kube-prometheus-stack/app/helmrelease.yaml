@@ -51,6 +51,9 @@ spec:
     defaultRules:
       rules:
         kubeProxy: false
+      disabled:
+        # Replaced by EtcdDatabaseFragmented in prometheusrule-etcd.yaml.
+        etcdDatabaseHighFragmentationRatio: true
     kubeEtcd:
       service:
         selector:

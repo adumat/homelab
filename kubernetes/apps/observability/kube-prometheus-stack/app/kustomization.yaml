@@ -14,3 +14,4 @@ resources:
   - ./prometheusrule-doco-cd.yaml
   - ./prometheusrule-garage.yaml
   - ./prometheusrule-node-health.yaml
+  - ./prometheusrule-etcd.yaml
