@@ -158,7 +158,7 @@ spec:
           gotenberg:
             image:
               repository: docker.io/gotenberg/gotenberg
-              tag: 9.12.0
+              tag: 9.13.0
             ports:
               - containerPort: 3000
             command:
