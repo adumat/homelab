@@ -26,7 +26,7 @@ spec:
           app:
             image:
               repository: ghcr.io/lldap/lldap
-              tag: v0.6.3-alpine
+              tag: v0.6.4-alpine
             # Bypass the image entrypoint deliberately: it chowns /app, which
             # fails under readOnlyRootFilesystem, and it only exists to copy a
             # default config and gosu down to the app user. We configure purely
@@ -92,7 +92,7 @@ spec:
           bootstrap:
             image:
               repository: ghcr.io/lldap/lldap
-              tag: v0.6.3-alpine
+              tag: v0.6.4-alpine
             # curl, jq and jo are already present in the image, so the script
             # never needs to apk-add and can run unprivileged.
             command: ["/app/bootstrap.sh"]
