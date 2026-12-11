@@ -27,7 +27,7 @@ spec:
           pgpass:
             image:
               repository: docker.io/dpage/pgadmin4
-              tag: 9.19.0
+              tag: 9.20.0
             # $$ escapes Flux postBuild substitution, which runs over the script
             # before the shell sees it. Keep this note out of the script: a
             # bare dollar-brace name in there, even inside a shell comment, is
@@ -50,7 +50,7 @@ spec:
           app:
             image:
               repository: docker.io/dpage/pgadmin4
-              tag: 9.19.0
+              tag: 9.20.0
             env:
               TZ: Europe/Rome
               PGADMIN_CONFIG_ENHANCED_COOKIE_PROTECTION: "False"
