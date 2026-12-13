@@ -5,6 +5,15 @@ kind: HTTPRoute
 metadata:
   name: grafana
   annotations:
+    # envoy-internal's gatus template is `guarded`: it only checks that the
+    # hostname does not resolve in public DNS, so it stays green with Grafana
+    # down. Probe Grafana itself instead; alerts still come from the gateway.
+    gatus.home-operations.com/endpoint: |-
+      guarded: false
+      url: https://grafana.${DOMAIN}/api/health
+      conditions:
+        - "[STATUS] == 200"
+        - "[BODY].database == ok"
     gethomepage.dev/enabled: "true"
     gethomepage.dev/group: Observability
     gethomepage.dev/name: Grafana
