@@ -29,9 +29,11 @@ spec:
   storage:
     storageClass: miroir-local
     size: 5Gi
+  # The replica's HA slot pins WAL on the primary while the replica's node is
+  # down (~0.2 GB/h); 5Gi filled in ~24h and CNPG then refused to start it.
   walStorage:
     storageClass: miroir-local
-    size: 5Gi
+    size: 10Gi
 
   monitoring:
     enablePodMonitor: true
