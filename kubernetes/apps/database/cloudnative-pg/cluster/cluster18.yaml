@@ -19,6 +19,11 @@ spec:
   postgresql:
     parameters:
       timezone: 'Europe/Rome'
+      # A replica whose node is down pins WAL through its HA slot, and
+      # archive_timeout alone writes ~0.2 GB/h. Past this cap the slot is
+      # invalidated and the replica catches up from the barman archive instead
+      # of filling the WAL volume, which stops the primary.
+      max_slot_wal_keep_size: '6GB'
 
   resources:
     requests:
@@ -29,8 +34,8 @@ spec:
   storage:
     storageClass: miroir-local
     size: 5Gi
-  # The replica's HA slot pins WAL on the primary while the replica's node is
-  # down (~0.2 GB/h); 5Gi filled in ~24h and CNPG then refused to start it.
+  # Must exceed max_slot_wal_keep_size + max_wal_size (1GB) with margin: a full
+  # WAL volume makes CNPG refuse to start the primary.
   walStorage:
     storageClass: miroir-local
     size: 10Gi
