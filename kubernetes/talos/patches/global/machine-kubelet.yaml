@@ -5,7 +5,7 @@ machine:
         ResourceHealthStatus: true
       serializeImagePulls: false
       # Prune unused images more aggressively (defaults: 85/80%) to avoid
-      # /var filling on small node disks (~50 GB) after reboot image storms.
+      # /var filling after reboot image storms.
       imageGCHighThresholdPercent: 75
       imageGCLowThresholdPercent: 60
       # 10m lets kubelet GC just-pulled images during a Talos rolling upgrade
