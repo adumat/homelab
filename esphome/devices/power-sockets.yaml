@@ -1,0 +1,84 @@
+esphome:
+  name: power-sockets
+  friendly_name: "Power Sockets"
+
+esp8266:
+  board: esp01_1m
+
+logger:
+
+api:
+  encryption:
+    key: ${api_key}
+
+ota:
+  - platform: esphome
+    password: ${ota_password}
+    id: power_sockets_ota
+
+wifi:
+  ssid: ${wifi_ssid}
+  password: ${wifi_password}
+  domain: ".lan"
+  ap:
+    ssid: "Power Sockets Fallback Hotspot"
+    password: ${fallback_password}
+
+captive_portal:
+
+web_server:
+  port: 80
+
+sensor:
+  - platform: uptime
+    name: Power sockets uptime s
+    update_interval: 60s
+
+text_sensor:
+  - platform: uptime
+    name: Power sockets uptime
+    icon: mdi:clock-start
+    update_interval: 60s
+    format:
+      separator: " "
+
+binary_sensor:
+  - platform: gpio
+    pin:
+      number: GPIO1
+      mode: INPUT_PULLUP
+      inverted: true
+    name: "Power sockets Button"
+    on_press:
+      - switch.toggle: relay1
+      - switch.toggle: relay2
+      - switch.toggle: relay3
+      - switch.toggle: relay4
+      - switch.toggle: relay5
+
+switch:
+  - platform: gpio
+    name: "Power sockets Relay1"
+    pin: GPIO12
+    id: relay1
+  - platform: gpio
+    name: "Power sockets Relay2"
+    pin: GPIO14
+    id: relay2
+  - platform: gpio
+    name: "Power sockets Relay3"
+    pin: GPIO4
+    id: relay3
+  - platform: gpio
+    name: "Power sockets Relay4"
+    pin: GPIO13
+    id: relay4
+  - platform: gpio
+    name: "Power sockets Relay5"
+    pin: GPIO5
+    id: relay5
+
+status_led:
+  pin:
+    number: GPIO3
+    inverted: true
