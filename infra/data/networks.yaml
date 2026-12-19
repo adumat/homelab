@@ -189,6 +189,9 @@ zones:
       - name: ps5-wake
         mac: '68:09:47:79:1d:f0'
         ip: 10.1.30.34
+      - name: power-sockets
+        mac: 'dc:4f:22:fe:9c:d2'
+        ip: 10.1.30.35
       # Cameras (10.1.30.40-49)
       - name: sofia-camera
         mac: '34:60:f9:4b:b2:8d'
