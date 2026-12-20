@@ -50,11 +50,21 @@ binary_sensor:
       inverted: true
     name: "Power sockets Button"
     on_press:
-      - switch.toggle: relay1
-      - switch.toggle: relay2
-      - switch.toggle: relay3
-      - switch.toggle: relay4
-      - switch.toggle: relay5
+      - if:
+          condition:
+            # Only HA subscribes to states; the dashboard's log viewer is also an
+            # API client and must not count, or the button dies while logs are open.
+            api.connected:
+              state_subscription_only: true
+          then:
+            - homeassistant.event:
+                event: esphome.power_sockets_button
+          else:
+            - switch.toggle: relay1
+            - switch.toggle: relay2
+            - switch.toggle: relay3
+            - switch.toggle: relay4
+            - switch.toggle: relay5
 
 switch:
   - platform: gpio
