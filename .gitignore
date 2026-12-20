@@ -33,6 +33,7 @@ infra/.terraform.lock.hcl
 .claude/scheduled_tasks.lock
 # Superpowers brainstorming/specs (local-only, not versioned)
 docs/superpowers/
+docs/plans/done/
 # Trash
 .DS_Store
 Thumbs.db
