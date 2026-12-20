@@ -1,6 +1,6 @@
 # Christmas decorations mode — design
 
-Status: design, awaiting review (2026-12-20)
+Status: implemented (2026-12-20)
 
 ## Goal
 
@@ -45,9 +45,10 @@ Rule: the decorations should be on when `christmas_mode` is on **and**
 
 Triggers — transitions only, never polling:
 
-- any state change of `schedule.christmas_decorations`
-- any state change of `input_boolean.christmas_mode`
-- any state change of `binary_sensor.anyone_home`
+- `schedule.christmas_decorations`, `input_boolean.christmas_mode` and
+  `binary_sensor.anyone_home` changing between `on` and `off` — both `from` and `to` are
+  restricted to those two states, so attribute updates (the schedule's `next_event`) and
+  `unavailable` during a reload do not count as transitions
 - Home Assistant start
 
 Action: evaluate the rule, then `switch.turn_on` or `switch.turn_off` on
@@ -63,6 +64,9 @@ next transition. Consequences, accepted:
 - Turning the mode off switches the decorations off immediately, mid-window included.
 - HA start realigns state to the rule and so discards a manual override. Restarts are rare.
 - A relay added to the group mid-window catches up at the next transition, not at once.
+- Editing the schedule mid-window acts only if the edit flips its state: moving "now" out of the
+  window turns the decorations off; extending the window changes nothing until it ends.
+- A button press with the mode on works outside a window too, and holds like any manual change.
 
 ### Automation "Christmas decorations – button"
 
@@ -77,19 +81,24 @@ Trigger: event `esphome.power_sockets_button`.
 
 The device knows nothing about Christmas; it only knows whether HA is there. On button press:
 
-- `api.connected` → `homeassistant.event: esphome.power_sockets_button`, no local toggle
+- `api.connected` with `state_subscription_only: true` → `homeassistant.event:
+  esphome.power_sockets_button`, no local toggle. Only HA subscribes to states, so an open
+  dashboard log viewer does not count as connected
 - otherwise → toggle the five relays locally, as today
 
 Requires the ESPHome integration option *Allow the device to perform Home Assistant actions*
 on the `power-sockets` config entry. Without it the event is dropped silently, so it is part of
 verification, not an assumption.
 
+While HA is connected the button depends entirely on the button automation: disabling it leaves
+the button dead.
+
 `power-outlet`'s button is unchanged: it still toggles only its own relay, locally.
 
 ### Dashboard — `kubernetes/apps/home/home-assistant/app/dashboards/outlets.yaml`
 
-A "Christmas" section with `input_boolean.christmas_mode`, `switch.christmas_decorations` and
-`schedule.christmas_decorations`.
+A "Christmas" section with `input_boolean.christmas_mode`, `switch.christmas_decorations`,
+`schedule.christmas_decorations` and `binary_sensor.anyone_home`.
 
 ## Verification
 
