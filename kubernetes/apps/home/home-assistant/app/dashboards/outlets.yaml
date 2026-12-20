@@ -4,6 +4,24 @@ views:
   - title: Outlets
     path: outlets
     cards:
+      # --- Christmas ---
+      - type: markdown
+        content: "# Christmas"
+      - type: horizontal-stack
+        cards:
+          - type: tile
+            entity: input_boolean.christmas_mode
+            name: Christmas mode
+          - type: tile
+            entity: switch.christmas_decorations
+            name: Decorations
+      - type: tile
+        entity: schedule.christmas_decorations
+        name: Schedule
+      - type: tile
+        entity: binary_sensor.anyone_home
+        name: Anyone home
+
       # --- Iron Outlet ---
       - type: markdown
         content: "# Iron Outlet"
