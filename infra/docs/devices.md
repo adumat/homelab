@@ -32,6 +32,7 @@ Default VLAN — any untagged port gets untrusted by default.
 | Matteos-iPhone | 38:65:b2:d1:ca:de | — | WiFi | |
 | iPhone-di-Elisa | 34:fe:77:8f:54:37 | — | WiFi | |
 | Galaxy-S9 | 26:ff:35:4e:c2:a2 | — | WiFi P1 | |
+| G7-ThinQ (LG phone) | 48:60:5f:6b:0e:b8 | — | WiFi P1 | Service phone: Peekaboo camera |
 | thermomix | 94:09:c9:b8:dd:2a | — | WiFi | |
 | 76:2b:f9 (unknown phone) | 76:2b:f9:a5:f7:e0 | — | WiFi EXT | Randomized MAC |
 | switch-living (TP-Link) | d8:07:b6:d7:94:67 | 10.1.20.11 | Wired HPE port 15 | Dumb switch |
@@ -52,7 +53,6 @@ Default VLAN — any untagged port gets untrusted by default.
 |--------|-----|-----------|------------|-------|
 | C200 (TP-Link cam) | 34:60:f9:4b:b2:8d | — | WiFi P1 | |
 | C210 (TP-Link cam) | ec:75:0c:11:61:1c | — | WiFi EXT | |
-| G7-ThinQ (LG washer) | 48:60:5f:6b:0e:b8 | — | WiFi P1 | |
 | LG Smart Dryer | 80:5b:65:67:16:b0 | — | WiFi PT | |
 | dreame vacuum | 70:c9:32:44:77:59 | — | WiFi P1 | |
 | SolarEdge inverter | 84:d6:c5:58:d9:b0 | 10.1.30.50 | Wired HPE port 16 | |
