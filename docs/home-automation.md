@@ -39,6 +39,16 @@ The UniFi integration creates trackers only for the clients selected in its opti
 a dedicated local *View Only* controller account. Phones that live in the house as devices
 (cameras, panels) are not persons and are not tracked.
 
+### Consumers
+
+| Automation | Uses | Effect |
+|---|---|---|
+| Christmas decorations schedule | `anyone_home` | Decorations only while someone is home |
+| HVAC schedule | `anyone_home` | A schedule block starts a floor only while someone is home. After 30 minutes of empty house, floors inside an active block go off; on return they come back on. Circuits started by hand are left alone |
+
+A false away therefore turns the heating off; check this table before changing a grace period
+or a group.
+
 ### Failure modes
 
 | Case | Effect |
