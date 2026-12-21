@@ -27,8 +27,9 @@ Each `person` is fed by up to two trackers:
   SSID filter: visitors join the guest SSID); away 300 s after it was last seen.
 
 HA's person rule: while a Wi-Fi tracker says home, the person is home; otherwise GPS decides.
-So Wi-Fi gives a fast arrival, and GPS catches a departure while the phone still lingers on
-Wi-Fi.
+So Wi-Fi gives a fast arrival and holds through GPS jitter at home, but it also delays a
+departure: GPS leaving the zone does not count until the phone drops off Wi-Fi, 300 s after it
+was last seen. Expect a departure to register 5 to 10 minutes after leaving.
 
 The grace period is per person, as the template sensor's *Delay off*: 0 for household members
 (GPS plus the UniFi timeout already give ~5 minutes), 10 minutes for visitors, whose phones are
