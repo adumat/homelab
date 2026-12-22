@@ -1,0 +1,844 @@
+---
+title: Impianti
+views:
+  - title: Clima
+    path: clima
+    icon: mdi:heat-pump
+    type: sections
+    max_columns: 4
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Stato
+            icon: mdi:heat-pump
+            badges:
+              - type: entity
+                entity: binary_sensor.hvac_controller_status
+                show_state: true
+          - type: tile
+            entity: binary_sensor.hvac_controller_compressore_in_funzione
+            name: Compressore
+            color: orange
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.hvac_controller_frequenza_compressore
+            name: Frequenza
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: binary_sensor.hvac_controller_chiamata_caldaia_da_confermare
+            name: Chiamata caldaia (da confermare)
+            icon: mdi:water-boiler
+            color: deep-orange
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: binary_sensor.hvac_controller_riscaldamento_impianto
+            name: Riscaldamento impianto
+            icon: mdi:radiator
+            color: red
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: binary_sensor.hvac_controller_sanitario_in_corso
+            name: Ciclo acqua calda
+            icon: mdi:water-thermometer
+            color: purple
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: binary_sensor.hvac_controller_valvola_sanitario
+            name: Valvola sanitario
+            icon: mdi:valve
+            color: purple
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.hvac_controller_modalita_macchina
+            name: Modalità macchina
+            grid_options:
+              columns: 12
+          - type: tile
+            entity: binary_sensor.hvac_controller_allarme_attivo
+            name: Allarme
+            color: red
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.hvac_controller_allarmi
+            name: Codici allarme
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: binary_sensor.hvac_controller_sbrinamento_in_corso
+            name: Sbrinamento
+            color: cyan
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: binary_sensor.hvac_controller_antilegionella_in_corso
+            name: Antilegionella
+            color: purple
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.hvac_controller_ore_funzionamento_compressore
+            name: Ore compressore
+            grid_options:
+              columns: 12
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: Comandi
+            icon: mdi:tune-variant
+          - type: tile
+            entity: select.hvac_controller_pdc_modalita_stagione
+            name: Stagione
+            features:
+              - type: select-options
+          - type: tile
+            entity: switch.hvac_controller_command_heatcool
+            name: Richiesta caldo/freddo
+            color: red
+            features:
+              - type: toggle
+          - type: tile
+            entity: input_number.hvac_run_time
+            name: Spegni dopo
+            features:
+              - type: numeric-input
+                style: buttons
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: timer.hvac_auto_off
+            name: Si spegne tra
+            color: deep-orange
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: switch.hvac_controller_pump_gf
+            name: Pompa PT
+            color: blue
+            grid_options:
+              columns: 4
+          - type: tile
+            entity: switch.hvac_controller_pump_1f
+            name: Pompa 1P
+            color: blue
+            grid_options:
+              columns: 4
+          - type: tile
+            entity: switch.hvac_controller_pump_radiator
+            name: Radiatore
+            color: blue
+            grid_options:
+              columns: 4
+          - type: tile
+            entity: switch.hvac_controller_fancoil_gf
+            name: Fancoil PT
+            color: amber
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: switch.hvac_controller_fancoil_1f
+            name: Fancoil 1P
+            color: amber
+            grid_options:
+              columns: 6
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: Temperature
+            icon: mdi:thermometer
+          - type: tile
+            entity: sensor.hvac_controller_t05_temperatura_aria_esterna
+            name: Esterno
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.hvac_controller_t06_temperatura_sonda_sanitaria
+            name: Acqua calda
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.hvac_controller_t01_temperatura_acqua_in_ingresso
+            name: Acqua in ingresso (T01)
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.hvac_controller_t02_temperatura_acqua_in_uscita
+            name: Acqua in uscita (T02)
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.hvac_controller_t07_temperatura_sonda_remota_impianto
+            name: Sonda impianto (T07)
+            grid_options:
+              columns: 12
+          - type: tile
+            entity: sensor.hvac_controller_t03_temperatura_aspirazione_compressore
+            name: Aspirazione (T03)
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.hvac_controller_t04_temperatura_scarico_compressore
+            name: Scarico (T04)
+            grid_options:
+              columns: 6
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: Circuito frigorifero
+            icon: mdi:snowflake-thermometer
+          - type: tile
+            entity: sensor.hvac_controller_pressione_di_alta
+            name: Alta pressione
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.hvac_controller_pressione_di_bassa
+            name: Bassa pressione
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.hvac_controller_temperatura_condensazione
+            name: Condensazione
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.hvac_controller_temperatura_evaporazione
+            name: Evaporazione
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.hvac_controller_ventilatore_condensazione
+            name: Ventilatore
+            features:
+              - type: bar-gauge
+                min: 0
+                max: 100
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.hvac_controller_circolatore
+            name: Circolatore
+            features:
+              - type: bar-gauge
+                min: 0
+                max: 100
+            grid_options:
+              columns: 6
+
+      - type: grid
+        column_span: 2
+        cards:
+          - type: heading
+            heading: Storico
+            icon: mdi:chart-line
+          - type: history-graph
+            title: Circuito acqua (24h)
+            hours_to_show: 24
+            entities:
+              - entity: sensor.hvac_controller_t01_temperatura_acqua_in_ingresso
+                name: Acqua in ingresso
+              - entity: sensor.hvac_controller_t02_temperatura_acqua_in_uscita
+                name: Acqua in uscita
+              - entity: sensor.hvac_controller_t07_temperatura_sonda_remota_impianto
+                name: Sonda impianto
+              - entity: sensor.hvac_controller_t06_temperatura_sonda_sanitaria
+                name: Acqua calda
+              - entity: sensor.hvac_controller_t05_temperatura_aria_esterna
+                name: Esterno
+            grid_options:
+              columns: full
+          - type: history-graph
+            title: Generatori (24h)
+            hours_to_show: 24
+            entities:
+              - entity: sensor.hvac_controller_frequenza_compressore
+                name: Frequenza
+              - entity: switch.hvac_controller_command_heatcool
+                name: Richiesta caldo/freddo
+              - entity: binary_sensor.hvac_controller_compressore_in_funzione
+                name: Compressore
+              - entity: binary_sensor.hvac_controller_chiamata_caldaia_da_confermare
+                name: Chiamata caldaia
+              - entity: binary_sensor.hvac_controller_riscaldamento_impianto
+                name: Riscaldamento impianto
+              - entity: binary_sensor.hvac_controller_sanitario_in_corso
+                name: Ciclo acqua calda
+              - entity: binary_sensor.hvac_controller_sbrinamento_in_corso
+                name: Sbrinamento
+            grid_options:
+              columns: full
+          - type: statistics-graph
+            title: Temperature (7 giorni)
+            days_to_show: 7
+            chart_type: line
+            stat_types:
+              - mean
+              - min
+              - max
+            entities:
+              - entity: sensor.hvac_controller_t05_temperatura_aria_esterna
+                name: Esterno
+              - entity: sensor.hvac_controller_t01_temperatura_acqua_in_ingresso
+                name: Acqua in ingresso
+              - entity: sensor.hvac_controller_t02_temperatura_acqua_in_uscita
+                name: Acqua in uscita
+            grid_options:
+              columns: full
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: Setpoint
+            icon: mdi:target
+          - type: tile
+            entity: number.hvac_controller_heat_temperature_target
+            name: Riscaldamento
+            features:
+              - type: numeric-input
+                style: buttons
+          - type: tile
+            entity: number.hvac_controller_cool_temperature_target
+            name: Raffrescamento
+            features:
+              - type: numeric-input
+                style: buttons
+          - type: tile
+            entity: number.hvac_controller_sanitary_temperature_target
+            name: Acqua calda
+            features:
+              - type: numeric-input
+                style: buttons
+          - type: heading
+            heading: Calcolati
+            heading_style: subtitle
+          - type: tile
+            entity: sensor.pdc_r22_target
+            name: R22
+            grid_options:
+              columns: 4
+          - type: tile
+            entity: sensor.pdc_r28_target
+            name: R28
+            grid_options:
+              columns: 4
+          - type: tile
+            entity: sensor.pdc_r37_target
+            name: R37
+            grid_options:
+              columns: 4
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: Parametri caldaia
+            icon: mdi:water-boiler
+          - type: entities
+            entities:
+              - entity: number.hvac_controller_r08_fascia_solo_cal
+                name: R08 Fascia solo caldaia
+              - entity: number.hvac_controller_r10_caldaia_supporto_heat
+                name: R10 Caldaia a supporto (riscaldamento)
+              - entity: number.hvac_controller_r12_ritardo_r10
+                name: R12 Ritardo R10
+              - entity: number.hvac_controller_r15_caldaia_supporto_sanitary
+                name: R15 Caldaia a supporto (sanitario)
+              - entity: number.hvac_controller_r16_ritardo_r15
+                name: R16 Ritardo R15
+              - entity: number.hvac_controller_r22_fascia_solo_pdc
+                name: R22 Fascia solo PdC
+              - entity: number.hvac_controller_r23_caldaia_a_supporto_heat_4_sanitary_6
+                name: R23 Modalità caldaia a supporto
+              - entity: number.hvac_controller_r28_metti_r08
+                name: R28 = R08
+              - entity: number.hvac_controller_r37
+                name: R37
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: Programmazione
+            icon: mdi:calendar-clock
+          - type: tile
+            entity: automation.hvac_schedule
+            name: Programma settimanale
+            color: green
+            features:
+              - type: toggle
+          - type: tile
+            entity: schedule.hvac_schedule_gf
+            name: Piano terra
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: schedule.hvac_schedule_1f
+            name: Primo piano
+            grid_options:
+              columns: 6
+          - type: heading
+            heading: Vecchie automazioni
+            heading_style: subtitle
+          - type: entities
+            show_header_toggle: false
+            entities:
+              - entity: automation.on_2_30
+                name: "Accendi alle 2:30"
+              - entity: automation.off_heat_03_30
+                name: "Spegni alle 3:30"
+              - entity: automation.heat_on_4_30
+                name: "Caldo alle 4:30"
+              - entity: automation.off_6_30
+                name: "Spegni alle 7:00"
+              - entity: automation.off_00
+                name: "Spegni alle 0:00"
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: Diagnostica
+            icon: mdi:stethoscope
+          - type: tile
+            entity: sensor.hvac_controller_codice_stato_macchina
+            name: Codice stato
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.hvac_controller_uscite_digitali_raw
+            name: Uscite digitali
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: binary_sensor.hvac_controller_sbrinamento_richiesto
+            name: Sbrinamento richiesto
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: binary_sensor.hvac_controller_antilegionella_fallita
+            name: Antilegionella fallita
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: binary_sensor.hvac_controller_secondo_setpoint_attivo
+            name: Secondo setpoint
+            grid_options:
+              columns: 12
+          - type: history-graph
+            title: Uscite e stato (24h)
+            hours_to_show: 24
+            entities:
+              - entity: sensor.hvac_controller_uscite_digitali_raw
+                name: Uscite digitali
+              - entity: sensor.hvac_controller_codice_stato_macchina
+                name: Codice stato
+          - type: tile
+            entity: button.hvac_controller_restart
+            name: Riavvia
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: button.hvac_controller_safe_mode
+            name: Modalità provvisoria
+            grid_options:
+              columns: 6
+      - type: grid
+        cards:
+          - type: heading
+            heading: Andamento (12h)
+          - type: history-graph
+            hours_to_show: 12
+            grid_options:
+              columns: full
+            entities:
+              - number.hvac_controller_heat_temperature_target
+              - number.hvac_controller_cool_temperature_target
+              - number.hvac_controller_sanitary_temperature_target
+              - switch.hvac_controller_command_heatcool
+              - switch.hvac_controller_pump_gf
+              - switch.hvac_controller_pump_1f
+              - switch.hvac_controller_pump_radiator
+              - switch.hvac_controller_fancoil_gf
+              - switch.hvac_controller_fancoil_1f
+              - sensor.hvac_controller_t01_temperatura_acqua_in_ingresso
+              - sensor.hvac_controller_t02_temperatura_acqua_in_uscita
+              - sensor.hvac_controller_t03_temperatura_aspirazione_compressore
+              - sensor.hvac_controller_t04_temperatura_scarico_compressore
+              - sensor.hvac_controller_t05_temperatura_aria_esterna
+              - sensor.hvac_controller_t06_temperatura_sonda_sanitaria
+              - sensor.hvac_controller_t07_temperatura_sonda_remota_impianto
+              - sensor.hvac_controller_t09_pressione_di_bassa
+              - sensor.hvac_controller_t10_pressione_di_alta
+              - sensor.hvac_controller_t11_portata_acqua
+  - title: Energia
+    path: energia
+    icon: mdi:solar-power
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Adesso
+          - type: tile
+            entity: sensor.solaredge_i1_ac_power
+            name: Produzione
+            color: amber
+          - type: tile
+            entity: sensor.house_power
+            name: Consumo
+            color: blue
+          - type: tile
+            entity: sensor.solaredge_i1_m1_ac_power
+            name: Rete (+ immissione, − prelievo)
+            color: green
+          - type: tile
+            entity: sensor.solaredge_i1_status
+            name: Inverter
+      - type: grid
+        cards:
+          - type: heading
+            heading: Bilancio
+          - type: energy-date-selection
+            grid_options:
+              columns: full
+          - type: energy-distribution
+            grid_options:
+              columns: full
+          - type: energy-usage-graph
+            grid_options:
+              columns: full
+          - type: energy-solar-graph
+            grid_options:
+              columns: full
+      - type: grid
+        cards:
+          - type: heading
+            heading: Rete elettrica
+          - type: tile
+            entity: sensor.electricity_maps_co2_intensity
+            name: Intensità CO2
+          - type: tile
+            entity: sensor.electricity_maps_grid_fossil_fuel_percentage
+            name: Quota fossile
+          - type: heading
+            heading: Prese monitorate
+          - type: entities
+            title: Ferro da stiro
+            entities:
+              - entity: sensor.iron_outlet_iron_outlet_power
+                name: Potenza
+              - entity: sensor.iron_outlet_iron_outlet_current
+                name: Corrente
+              - entity: sensor.iron_outlet_iron_outlet_voltage
+                name: Tensione
+              - entity: sensor.iron_outlet_iron_outlet_daily_energy
+                name: Energia oggi
+          - type: entities
+            title: Presa
+            entities:
+              - entity: sensor.power_outlet_power_outlet_power
+                name: Potenza
+              - entity: sensor.power_outlet_power_outlet_current
+                name: Corrente
+              - entity: sensor.power_outlet_power_outlet_voltage
+                name: Tensione
+              - entity: sensor.power_outlet_power_outlet_daily_energy
+                name: Energia oggi
+  - title: Sicurezza
+    path: sicurezza
+    icon: mdi:shield-home
+    cards:
+      # --- Alarm Partitions ---
+      - type: markdown
+        content: "# Partizioni allarme"
+      - type: horizontal-stack
+        cards:
+          - type: tile
+            entity: alarm_control_panel.digiplex_panel_contatti
+            name: Tutti i contatti
+          - type: tile
+            entity: alarm_control_panel.digiplex_panel_radar
+            name: Tutti i radar
+      - type: horizontal-stack
+        cards:
+          - type: tile
+            entity: alarm_control_panel.digiplex_panel_contatti_piano_terra
+            name: Contatti PT
+          - type: tile
+            entity: alarm_control_panel.digiplex_panel_contatti_primo_piano
+            name: Contatti 1P
+      - type: horizontal-stack
+        cards:
+          - type: tile
+            entity: alarm_control_panel.digiplex_panel_radar_piano_terra
+            name: Radar PT
+          - type: tile
+            entity: alarm_control_panel.digiplex_panel_radar_primo_piano
+            name: Radar 1P
+      - type: horizontal-stack
+        cards:
+          - type: tile
+            entity: alarm_control_panel.digiplex_panel_piano_terra
+            name: Totale PT
+          - type: tile
+            entity: alarm_control_panel.digiplex_panel_primo_piano
+            name: Totale 1P
+
+      # --- Door & Window Sensors ---
+      - type: markdown
+        content: "# Porte e finestre"
+      - type: entities
+        title: Porte
+        entities:
+          - entity: binary_sensor.digiplex_panel_porta_ingresso
+            name: "Porta d'ingresso"
+            icon: mdi:door
+          - entity: binary_sensor.digiplex_panel_scorrevole_soggi
+            name: Scorrevole soggiorno
+            icon: mdi:door-sliding
+      - type: entities
+        title: Finestre piano terra
+        entities:
+          - entity: binary_sensor.digiplex_panel_fin_cucina_pranz
+            name: Cucina + pranzo
+            icon: mdi:window-closed-variant
+          - entity: binary_sensor.digiplex_panel_fin_soggiorno
+            name: Soggiorno
+            icon: mdi:window-closed-variant
+          - entity: binary_sensor.digiplex_panel_fin_notte_p_t
+            name: Camera PT
+            icon: mdi:window-closed-variant
+      - type: entities
+        title: Finestre primo piano
+        entities:
+          - entity: binary_sensor.digiplex_panel_fin_giochi_bagno
+            name: Giochi + bagno
+            icon: mdi:window-closed-variant
+          - entity: binary_sensor.digiplex_panel_fin_studio_camer
+            name: Studio + cameretta
+            icon: mdi:window-closed-variant
+          - entity: binary_sensor.digiplex_panel_matrimon_bagno
+            name: Matrimoniale + bagno
+            icon: mdi:window-closed-variant
+
+      # --- Motion Sensors ---
+      - type: markdown
+        content: "# Sensori di movimento"
+      - type: entities
+        title: Piano terra
+        entities:
+          - entity: binary_sensor.digiplex_panel_radar_ingresso
+            name: Ingresso
+            icon: mdi:motion-sensor
+          - entity: binary_sensor.digiplex_panel_radar_cucina
+            name: Cucina
+            icon: mdi:motion-sensor
+          - entity: binary_sensor.digiplex_panel_radar_pranzo
+            name: Sala da pranzo
+            icon: mdi:motion-sensor
+          - entity: binary_sensor.digiplex_panel_radar_soggiorno
+            name: Soggiorno
+            icon: mdi:motion-sensor
+          - entity: binary_sensor.digiplex_panel_radar_notte_p_t
+            name: Camera PT
+            icon: mdi:motion-sensor
+      - type: entities
+        title: Primo piano
+        entities:
+          - entity: binary_sensor.digiplex_panel_radar_studio
+            name: Studio
+            icon: mdi:motion-sensor
+          - entity: binary_sensor.digiplex_panel_radar_bambine
+            name: Cameretta
+            icon: mdi:motion-sensor
+          - entity: binary_sensor.digiplex_panel_radar_giochi
+            name: Giochi
+            icon: mdi:motion-sensor
+          - entity: binary_sensor.digiplex_panel_radar_matrimonia
+            name: Matrimoniale
+            icon: mdi:motion-sensor
+          - entity: binary_sensor.digiplex_panel_radar_notte
+            name: Camera 1P
+            icon: mdi:motion-sensor
+          - entity: binary_sensor.digiplex_panel_radar_mansarda
+            name: Mansarda
+            icon: mdi:motion-sensor
+
+      # --- Tamper & Diagnostics ---
+      - type: markdown
+        content: "# Diagnostica centrale"
+      - type: horizontal-stack
+        cards:
+          - type: tile
+            entity: binary_sensor.digiplex_panel_tamper
+            name: Manomissione centrale
+          - type: tile
+            entity: binary_sensor.digiplex_panel_tamper_sensori
+            name: Manomissione sensori
+      - type: entities
+        title: Stato centrale
+        entities:
+          - entity: sensor.digiplex_panel_battery_voltage
+            name: Batteria
+            icon: mdi:battery
+          - entity: sensor.digiplex_panel_dc_voltage
+            name: Tensione DC
+            icon: mdi:flash
+          - entity: sensor.digiplex_panel_panel_voltage
+            name: Tensione centrale
+            icon: mdi:flash
+          - entity: sensor.digiplex_panel_trouble_flags
+            name: Anomalie
+            icon: mdi:alert-circle
+      - type: horizontal-stack
+        cards:
+          - type: button
+            entity: button.digiplex_panel_contatti_piano_terra_beep
+            name: Beep contatti PT
+          - type: button
+            entity: button.digiplex_panel_contatti_primo_piano_beep
+            name: Beep contatti 1P
+      - type: horizontal-stack
+        cards:
+          - type: button
+            entity: button.digiplex_panel_radar_piano_terra_beep
+            name: Beep radar PT
+          - type: button
+            entity: button.digiplex_panel_radar_primo_piano_beep
+            name: Beep radar 1P
+  - title: Prese
+    path: prese
+    icon: mdi:power-socket-eu
+    cards:
+      # --- Christmas ---
+      - type: markdown
+        content: "# Natale"
+      - type: horizontal-stack
+        cards:
+          - type: tile
+            entity: input_boolean.christmas_mode
+            name: Modalità Natale
+          - type: tile
+            entity: switch.christmas_decorations
+            name: Decorazioni
+      - type: tile
+        entity: schedule.christmas_decorations
+        name: Programmazione
+      - type: tile
+        entity: binary_sensor.anyone_home
+        name: Qualcuno in casa
+
+      # --- Iron Outlet ---
+      - type: markdown
+        content: "# Ferro da stiro"
+      - type: tile
+        entity: switch.iron_outlet_iron_outlet_relay
+        name: Ferro da stiro
+      - type: horizontal-stack
+        cards:
+          - type: gauge
+            entity: sensor.iron_outlet_iron_outlet_power
+            name: Potenza
+            unit: W
+            min: 0
+            max: 2500
+            needle: true
+            severity:
+              green: 0
+              yellow: 1000
+              red: 2000
+          - type: gauge
+            entity: sensor.iron_outlet_iron_outlet_current
+            name: Corrente
+            unit: A
+            min: 0
+            max: 16
+            needle: true
+      - type: entities
+        entities:
+          - entity: sensor.iron_outlet_iron_outlet_voltage
+            name: Tensione
+          - entity: sensor.iron_outlet_iron_outlet_daily_energy
+            name: Energia oggi
+          - entity: binary_sensor.iron_outlet_iron_outlet_button
+            name: Pulsante
+      - type: statistics-graph
+        entities:
+          - entity: sensor.iron_outlet_iron_outlet_power
+            name: Potenza ferro
+        stat_types:
+          - mean
+          - max
+        days_to_show: 7
+
+      # --- Power Outlet ---
+      - type: markdown
+        content: "# Presa"
+      - type: tile
+        entity: switch.power_outlet_power_outlet_relay
+        name: Presa
+      - type: horizontal-stack
+        cards:
+          - type: gauge
+            entity: sensor.power_outlet_power_outlet_power
+            name: Potenza
+            unit: W
+            min: 0
+            max: 2500
+            needle: true
+            severity:
+              green: 0
+              yellow: 1000
+              red: 2000
+          - type: gauge
+            entity: sensor.power_outlet_power_outlet_current
+            name: Corrente
+            unit: A
+            min: 0
+            max: 16
+            needle: true
+      - type: entities
+        entities:
+          - entity: sensor.power_outlet_power_outlet_voltage
+            name: Tensione
+          - entity: sensor.power_outlet_power_outlet_daily_energy
+            name: Energia oggi
+          - entity: binary_sensor.power_outlet_power_outlet_button
+            name: Pulsante
+
+      # --- Power Sockets (5-relay) ---
+      - type: markdown
+        content: "# Ciabatta (5 relè)"
+      - type: horizontal-stack
+        cards:
+          - type: tile
+            entity: switch.power_sockets_power_sockets_relay1
+            name: Relè 1
+          - type: tile
+            entity: switch.power_sockets_power_sockets_relay2
+            name: Relè 2
+          - type: tile
+            entity: switch.power_sockets_power_sockets_relay3
+            name: Relè 3
+      - type: horizontal-stack
+        cards:
+          - type: tile
+            entity: switch.power_sockets_power_sockets_relay4
+            name: Relè 4
+          - type: tile
+            entity: switch.power_sockets_power_sockets_relay5
+            name: Relè 5
+      - type: entities
+        entities:
+          - entity: binary_sensor.power_sockets_power_sockets_button
+            name: Pulsante
+          - entity: sensor.power_sockets_power_sockets_uptime
+            name: Attivo da

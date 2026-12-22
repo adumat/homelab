@@ -9,6 +9,8 @@ resources:
 configMapGenerator:
   - name: home-assistant-dashboards
     files:
+      - dashboards/casa.yaml
+      - dashboards/impianti.yaml
       - dashboards/overview.yaml
       - dashboards/energy.yaml
       - dashboards/hvac.yaml

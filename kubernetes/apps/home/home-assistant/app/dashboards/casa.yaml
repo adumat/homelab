@@ -1,0 +1,355 @@
+---
+title: Casa
+views:
+  - title: Casa
+    path: casa
+    icon: mdi:home
+    type: sections
+    max_columns: 4
+    sections:
+      - type: grid
+        cards:
+          - type: custom:mushroom-chips-card
+            grid_options:
+              columns: full
+            chips:
+              - type: weather
+                entity: weather.forecast_home
+                show_conditions: true
+                show_temperature: true
+              - type: template
+                icon: mdi:shield-home
+                icon_color: >-
+                  {{ 'red' if states.alarm_control_panel
+                     | selectattr('state', 'search', '^(armed|triggered|arming|pending)')
+                     | list | count > 0 else 'green' }}
+                content: >-
+                  {{ 'Allarme inserito' if states.alarm_control_panel
+                     | selectattr('state', 'search', '^(armed|triggered|arming|pending)')
+                     | list | count > 0 else 'Allarme spento' }}
+                tap_action:
+                  action: navigate
+                  navigation_path: /dashboard-impianti/sicurezza
+              - type: template
+                icon: mdi:radiator
+                icon_color: >-
+                  {{ 'orange' if expand('switch.hvac_zone_gf', 'switch.hvac_zone_1f',
+                     'switch.hvac_zone_radiator') | selectattr('state', 'eq', 'on')
+                     | list | count > 0 else 'disabled' }}
+                content: >-
+                  {% set z = [('switch.hvac_zone_gf', 'PT'), ('switch.hvac_zone_1f', '1P'),
+                              ('switch.hvac_zone_radiator', 'Rad')] %}
+                  {% set on = z | selectattr('0', 'is_state', 'on') | map(attribute='1') | list %}
+                  {{ on | join(' · ') if on else 'Spento' }}
+                tap_action:
+                  action: navigate
+                  navigation_path: /dashboard-impianti/clima
+              - type: template
+                icon: mdi:solar-power
+                icon_color: amber
+                content: >-
+                  {{ (states('sensor.solaredge_i1_ac_power') | float(0) / 1000) | round(1) }} kW
+                tap_action:
+                  action: navigate
+                  navigation_path: /dashboard-impianti/energia
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: Chi c'è
+          - type: custom:mushroom-person-card
+            entity: person.matteo
+            name: Matteo
+          - type: custom:mushroom-person-card
+            entity: person.elisa
+            name: Elisa
+          - type: custom:mushroom-template-card
+            entity: binary_sensor.visitors_home
+            primary: Ospiti
+            secondary: "{{ 'In casa' if is_state(entity, 'on') else 'Nessuno' }}"
+            icon: mdi:account-group
+            color: "{{ 'green' if is_state(entity, 'on') else 'disabled' }}"
+            tap_action:
+              action: more-info
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: Energia ›
+            tap_action:
+              action: navigate
+              navigation_path: /dashboard-impianti/energia
+          - type: custom:mushroom-template-card
+            entity: sensor.solaredge_i1_ac_power
+            primary: Produzione
+            secondary: "{{ (states(entity) | float(0) / 1000) | round(2) }} kW"
+            icon: mdi:solar-power
+            color: amber
+            tap_action:
+              action: more-info
+          - type: custom:mushroom-template-card
+            entity: sensor.house_power
+            primary: Consumo
+            secondary: "{{ (states(entity) | float(0) / 1000) | round(2) }} kW"
+            icon: mdi:home-lightning-bolt
+            color: blue
+            tap_action:
+              action: more-info
+          - type: custom:mushroom-template-card
+            entity: sensor.solaredge_i1_m1_ac_power
+            primary: Rete
+            secondary: >-
+              {% set p = states(entity) | float(0) %}
+              {{ 'Immissione' if p >= 0 else 'Prelievo' }} {{ (p | abs / 1000) | round(2) }} kW
+            icon: mdi:transmission-tower
+            color: "{{ 'green' if states(entity) | float(0) >= 0 else 'red' }}"
+            tap_action:
+              action: more-info
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: Ingresso
+          - type: custom:mushroom-template-card
+            entity: input_datetime.doorbell_last_ring
+            primary: Citofono
+            secondary: >-
+              {% set ts = state_attr(entity, 'timestamp') %}
+              {% if not ts %}Nessuna chiamata{% else %}
+              {% set t = ts | as_datetime | as_local %}
+              {% set d = (now() - t).total_seconds() | int %}
+              {% if d < 3600 %}{% set ago = (d // 60) ~ ' min' %}
+              {% elif d < 86400 %}{% set ago = (d // 3600) ~ (' ora' if d < 7200 else ' ore') %}
+              {% else %}{% set ago = (d // 86400) ~ (' giorno' if d < 172800 else ' giorni') %}{% endif %}
+              {% set day = 'oggi' if t.date() == now().date()
+                 else ('ieri' if (now().date() - t.date()).days == 1 else 'il ' ~ t.strftime('%d/%m')) %}
+              Ultima chiamata {{ day }} alle {{ t.strftime('%H:%M') }} ({{ ago }} fa){% endif %}
+            icon: mdi:doorbell
+            color: blue
+            multiline_secondary: true
+            grid_options:
+              columns: full
+          - type: custom:mushroom-template-card
+            entity: button.intercom_controller_apri_serratura_piccola
+            primary: Pedonale
+            secondary: Apri
+            icon: mdi:gate
+            color: teal
+            tap_action:
+              action: perform-action
+              perform_action: button.press
+              target:
+                entity_id: button.intercom_controller_apri_serratura_piccola
+          - type: custom:mushroom-template-card
+            entity: button.intercom_controller_apri_serratura_grande
+            primary: Carraio
+            secondary: Apri
+            icon: mdi:garage-variant
+            color: teal
+            tap_action:
+              action: perform-action
+              perform_action: button.press
+              target:
+                entity_id: button.intercom_controller_apri_serratura_grande
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: Clima ›
+            tap_action:
+              action: navigate
+              navigation_path: /dashboard-impianti/clima
+          - type: custom:mushroom-template-card
+            entity: switch.hvac_zone_gf
+            primary: Piano terra
+            secondary: "{{ 'Acceso' if is_state(entity, 'on') else 'Spento' }}"
+            icon: mdi:home-floor-g
+            color: "{{ 'orange' if is_state(entity, 'on') else 'disabled' }}"
+            tap_action:
+              action: toggle
+          - type: custom:mushroom-template-card
+            entity: switch.hvac_zone_1f
+            primary: Primo piano
+            secondary: "{{ 'Acceso' if is_state(entity, 'on') else 'Spento' }}"
+            icon: mdi:home-floor-1
+            color: "{{ 'orange' if is_state(entity, 'on') else 'disabled' }}"
+            tap_action:
+              action: toggle
+          - type: custom:mushroom-template-card
+            entity: switch.hvac_zone_radiator
+            primary: Radiatore
+            secondary: "{{ 'Acceso' if is_state(entity, 'on') else 'Spento' }}"
+            icon: mdi:radiator
+            color: "{{ 'orange' if is_state(entity, 'on') else 'disabled' }}"
+            tap_action:
+              action: toggle
+          - type: tile
+            entity: input_number.hvac_run_time
+            name: Accendi per (ore)
+            features:
+              - type: numeric-input
+                style: buttons
+          - type: custom:mushroom-template-card
+            entity: timer.hvac_auto_off
+            primary: Spegnimento
+            secondary: >-
+              {% set f = state_attr(entity, 'finishes_at') %}
+              {{ 'Alle ' ~ (f | as_datetime | as_local).strftime('%H:%M')
+                 if is_state(entity, 'active') and f else 'Non programmato' }}
+            icon: mdi:timer-outline
+            color: "{{ 'deep-orange' if is_state(entity, 'active') else 'disabled' }}"
+          - type: custom:mushroom-template-card
+            entity: sensor.hvac_controller_t06_temperatura_sonda_sanitaria
+            primary: Acqua calda
+            secondary: >-
+              {{ states(entity) | float(0) | round(0) }} °C
+              {{- ' · in riscaldamento' if is_state('binary_sensor.hvac_controller_sanitario_in_corso', 'on') }}
+            icon: mdi:water-boiler
+            color: red
+            tap_action:
+              action: more-info
+          - type: custom:mushroom-template-card
+            entity: sensor.hvac_controller_t05_temperatura_aria_esterna
+            primary: Esterno
+            secondary: "{{ states(entity) | float(0) | round(1) }} °C"
+            icon: mdi:thermometer
+            color: cyan
+            tap_action:
+              action: more-info
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: Sicurezza ›
+            tap_action:
+              action: navigate
+              navigation_path: /dashboard-impianti/sicurezza
+          - type: custom:mushroom-template-card
+            primary: Allarme
+            secondary: >-
+              {% set armed = states.alarm_control_panel
+                 | selectattr('state', 'search', '^(armed|triggered|arming|pending)') | list %}
+              {{ armed | map(attribute='name') | join(', ') ~ ' inserito' if armed else 'Spento' }}
+            icon: mdi:shield-home
+            color: >-
+              {{ 'red' if states.alarm_control_panel
+                 | selectattr('state', 'search', '^(armed|triggered|arming|pending)')
+                 | list | count > 0 else 'green' }}
+            grid_options:
+              columns: full
+          - type: custom:mushroom-template-card
+            primary: Porte e finestre
+            secondary: >-
+              {% set open = expand(
+                'binary_sensor.digiplex_panel_porta_ingresso',
+                'binary_sensor.digiplex_panel_scorrevole_soggi',
+                'binary_sensor.digiplex_panel_fin_cucina_pranz',
+                'binary_sensor.digiplex_panel_fin_soggiorno',
+                'binary_sensor.digiplex_panel_fin_notte_p_t',
+                'binary_sensor.digiplex_panel_fin_giochi_bagno',
+                'binary_sensor.digiplex_panel_fin_studio_camer',
+                'binary_sensor.digiplex_panel_matrimon_bagno')
+                | selectattr('state', 'eq', 'on') | list | count %}
+              {{ 'Tutto chiuso' if open == 0 else (open ~ (' aperta' if open == 1 else ' aperte')) }}
+            icon: mdi:door
+            color: >-
+              {{ 'red' if expand(
+                'binary_sensor.digiplex_panel_porta_ingresso',
+                'binary_sensor.digiplex_panel_scorrevole_soggi',
+                'binary_sensor.digiplex_panel_fin_cucina_pranz',
+                'binary_sensor.digiplex_panel_fin_soggiorno',
+                'binary_sensor.digiplex_panel_fin_notte_p_t',
+                'binary_sensor.digiplex_panel_fin_giochi_bagno',
+                'binary_sensor.digiplex_panel_fin_studio_camer',
+                'binary_sensor.digiplex_panel_matrimon_bagno')
+                | selectattr('state', 'eq', 'on') | list | count > 0 else 'green' }}
+            grid_options:
+              columns: full
+          # One tile per contact, shown only while it is open.
+          - type: tile
+            entity: binary_sensor.digiplex_panel_porta_ingresso
+            name: Porta d'ingresso
+            visibility: &open
+              - condition: state
+                state: "on"
+          - type: tile
+            entity: binary_sensor.digiplex_panel_scorrevole_soggi
+            name: Scorrevole soggiorno
+            visibility: *open
+          - type: tile
+            entity: binary_sensor.digiplex_panel_fin_cucina_pranz
+            name: Cucina + pranzo
+            visibility: *open
+          - type: tile
+            entity: binary_sensor.digiplex_panel_fin_soggiorno
+            name: Soggiorno
+            visibility: *open
+          - type: tile
+            entity: binary_sensor.digiplex_panel_fin_notte_p_t
+            name: Camera PT
+            visibility: *open
+          - type: tile
+            entity: binary_sensor.digiplex_panel_fin_giochi_bagno
+            name: Giochi + bagno
+            visibility: *open
+          - type: tile
+            entity: binary_sensor.digiplex_panel_fin_studio_camer
+            name: Studio + cameretta
+            visibility: *open
+          - type: tile
+            entity: binary_sensor.digiplex_panel_matrimon_bagno
+            name: Matrimoniale + bagno
+            visibility: *open
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: Liste
+          - type: todo-list
+            entity: todo.shopping_list
+            title: Spesa
+            grid_options:
+              columns: full
+          - type: todo-list
+            entity: todo.lavoretti
+            title: Lavoretti
+            grid_options:
+              columns: full
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: Prese ›
+            tap_action:
+              action: navigate
+              navigation_path: /dashboard-impianti/prese
+          - type: custom:mushroom-template-card
+            entity: switch.power_outlet_power_outlet_relay
+            primary: Presa
+            secondary: >-
+              {{ 'Accesa' if is_state(entity, 'on') else 'Spenta' }}
+              {{- ' · ' ~ states('sensor.power_outlet_power_outlet_power') | float(0) | round(0) ~ ' W'
+                  if is_state(entity, 'on') }}
+            icon: mdi:power-socket-eu
+            color: "{{ 'amber' if is_state(entity, 'on') else 'disabled' }}"
+            tap_action:
+              action: toggle
+          - type: custom:mushroom-template-card
+            entity: switch.iron_outlet_iron_outlet_relay
+            primary: Ferro da stiro
+            secondary: >-
+              {{ 'Accesa' if is_state(entity, 'on') else 'Spenta' }}
+              {{- ' · ' ~ states('sensor.iron_outlet_iron_outlet_power') | float(0) | round(0) ~ ' W'
+                  if is_state(entity, 'on') }}
+            icon: mdi:iron
+            color: "{{ 'amber' if is_state(entity, 'on') else 'disabled' }}"
+            tap_action:
+              action: toggle
+          - type: custom:mushroom-template-card
+            entity: switch.christmas_decorations
+            primary: Natale
+            secondary: "{{ 'Acceso' if is_state(entity, 'on') else 'Spento' }}"
+            icon: mdi:pine-tree
+            color: "{{ 'green' if is_state(entity, 'on') else 'disabled' }}"
+            tap_action:
+              action: toggle
