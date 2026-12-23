@@ -4,11 +4,12 @@
 # tendency of becoming corrupted after an unclean shutdown", which is elizabeth's
 # demonstrated failure mode (2026-07-29 and 2026-08-19).
 #
-# metadata_dir is bind-mounted from /mnt/cache/appdata/garage (btrfs on NVMe).
-# Garage issue #1200: the maintainer attributes malformed databases to "unclean
-# shutdown + non-resilient filesystem", counting BTRFS/ZFS resilient and
-# ext4/XFS non-resilient. So sqlite alone is not enough - the filesystem matters
-# too, and /mnt/user/... would additionally put SQLite on FUSE.
+# metadata_dir is bind-mounted from /mnt/disk2/appdata/garage: XFS, because
+# elizabeth has no btrfs or ZFS pool. Garage issue #1200: the maintainer
+# attributes malformed databases to "unclean shutdown + non-resilient
+# filesystem", counting BTRFS/ZFS resilient and ext4/XFS non-resilient, so the
+# daily metadata snapshots below are the recovery path after a bad shutdown.
+# The disk path, not /mnt/user/..., keeps SQLite off Unraid's FUSE layer.
 metadata_dir = "/var/lib/garage/meta"
 data_dir     = "/var/lib/garage/data"
 db_engine    = "sqlite"
