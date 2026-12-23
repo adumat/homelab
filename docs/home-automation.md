@@ -93,3 +93,35 @@ attached on their next visit.
 
 Remove the sensor from its group, delete the template helper, delete the person, and remove the
 client from the UniFi integration options.
+
+## Dashboards
+
+Two YAML dashboards in `kubernetes/apps/home/home-assistant/app/dashboards/`, shipped by the
+`home-assistant-dashboards` ConfigMap and copied to `/config/dashboards/` by the
+`copy-dashboards` initContainer at pod start. A push is enough: the Deployment carries
+`reloader.stakater.com/auto`, so a ConfigMap change restarts the pod and the initContainer
+copies the new files.
+
+| Dashboard | Use |
+|---|---|
+| Casa (`dashboard-casa`, default) | Daily page: presence, energy, gates and doorbell, heating, security, lists, outlets |
+| Impianti (`dashboard-impianti`) | Technical views: Clima, Energia, Sicurezza, Prese |
+
+Registration lives in `/config/configuration.yaml` on the PVC under `lovelace: dashboards:`,
+not in git. Adding a dashboard means a file here, a ConfigMap entry, a registration entry there,
+and a restart. The initContainer only copies: a file removed from git stays on the PVC until it
+is deleted by hand.
+
+Cards come from Mushroom (Marketplace) inside native `sections` views.
+
+### Heating zones
+
+`switch.hvac_zone_gf`, `switch.hvac_zone_1f` and `switch.hvac_zone_radiator` are template
+switches. On, a zone turns its pump (and fancoil, for floors) and the heat/cool demand on. Off,
+it turns its relays off and calls `script.hvac_release_demand`, which turns the demand off only
+once no pump or fancoil is left on. Use these switches, not the raw relays, in anything new: the
+demand rule lives only in that script. `HVAC schedule` uses them; `HVAC auto off` still switches
+everything off directly.
+
+`sensor.house_power` is house consumption: inverter output minus the grid meter, which reads
+negative while importing.
