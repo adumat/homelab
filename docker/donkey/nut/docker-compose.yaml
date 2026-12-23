@@ -68,7 +68,9 @@ services:
       - nut-scripts:/scripts
 
   nut-server:
-    image: instantlinux/nut-upsd:latest
+    # NUT 2.8.3. From 2.8.5 the image runs nut as gid 2039 and no longer fixes ownership in
+    # /etc/nut, so it cannot read this volume (group 101) and restarts forever.
+    image: instantlinux/nut-upsd@sha256:ab2f9988309ee8a47934e03eb836fa5313cc34234f50ea5400ec65c71dd4e0b2
     container_name: nut-server
     restart: unless-stopped
     depends_on:
