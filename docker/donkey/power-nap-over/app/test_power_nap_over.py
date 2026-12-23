@@ -97,6 +97,88 @@ class PowerNapOverTest(unittest.TestCase):
         lines = calls.read_text().splitlines() if calls.exists() else []
         return sorted(line for line in lines if ' shutdown ' in line)
 
+    def test_forces_every_talos_node_after_delay(self):
+        app = self.make()
+        self.tick(app, OB)
+        self.tick(app, OB, 44)
+        self.assertEqual(self.shutdowns(), [])
+        self.tick(app, OB, 1)
+        calls = self.shutdowns()
+        self.assertEqual(len(calls), 2)
+        for call, ip in zip(calls, NODES.values()):
+            self.assertIn(f'-n {ip} -e {ip} shutdown --force --wait=false', call)
+
+    def test_forces_only_once_per_outage(self):
+        app = self.make()
+        self.tick(app, OB)
+        self.tick(app, OB, 50)
+        self.tick(app, OB, 10)
+        self.tick(app, OB, 100)
+        self.assertEqual(len(self.shutdowns()), 2)
+
+    def test_forces_even_if_a_server_was_already_down(self):
+        app = self.make()
+        self.down = {'10.0.0.21'}
+        self.tick(app, OB)
+        self.tick(app, OB, 10)
+        self.assertEqual(app._state, pno.AppState.WAITING_SHUTDOWN)
+        self.tick(app, OB, 40)
+        self.assertEqual(len(self.shutdowns()), 2)
+
+    def test_low_battery_forces_without_waiting(self):
+        app = self.make()
+        self.tick(app, OB)
+        self.tick(app, OB_LOW, 5)
+        self.assertEqual(len(self.shutdowns()), 2)
+
+    def test_short_outage_does_not_force_and_restarts_the_clock(self):
+        app = self.make()
+        self.tick(app, OB)
+        self.tick(app, OB, 40)
+        self.tick(app, OL, 2)
+        self.tick(app, OB, 10)
+        self.tick(app, OB, 40)
+        self.assertEqual(self.shutdowns(), [])
+        self.tick(app, OB, 5)
+        self.assertEqual(len(self.shutdowns()), 2)
+
+    def test_does_not_force_while_ups_status_is_unknown(self):
+        app = self.make()
+        self.tick(app, OB)
+        self.tick(app, UNKNOWN, 60)
+        self.assertEqual(self.shutdowns(), [])
+
+    def test_retries_only_the_nodes_that_failed(self):
+        app = self.make()
+        marker = self.dir / 'fail-10.0.0.21'
+        marker.touch()
+        self.tick(app, OB)
+        self.tick(app, OB, 50)
+        marker.unlink()
+        self.tick(app, OB, 10)
+        self.tick(app, OB, 10)
+        calls = self.shutdowns()
+        self.assertEqual(sum('10.0.0.10' in c for c in calls), 1)
+        self.assertEqual(sum('10.0.0.21' in c for c in calls), 2)
+        self.assertIn('boom', self.output.getvalue())
+
+    def test_disabled_without_delay_in_config(self):
+        app = self.make(delay=None)
+        self.tick(app, OB)
+        self.tick(app, OB_LOW, 110)
+        self.assertEqual(self.shutdowns(), [])
+
+    def test_notifies_once_naming_failed_nodes(self):
+        app = self.make()
+        (self.dir / 'fail-10.0.0.21').touch()
+        self.tick(app, OB)
+        app.notifier.send.reset_mock()
+        self.tick(app, OB, 50)
+        self.tick(app, OB, 10)
+        sent = [c for c in app.notifier.send.call_args_list if c.args[0] == 'Forced Node Shutdown']
+        self.assertEqual(len(sent), 1)
+        self.assertIn('worker', sent[0].args[1].split('Failed')[1])
+
     def test_stage_query_targets_the_node_as_endpoint(self):
         app = self.make()
         self.assertEqual(app.talos.get_machine_stage('10.0.0.10'), 'running')

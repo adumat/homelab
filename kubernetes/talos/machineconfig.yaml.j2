@@ -125,6 +125,9 @@ hostname: {{ n.hostname }}
 apiVersion: v1alpha1
 kind: ExtensionServiceConfig
 name: nut-client
+{#- SHUTDOWNCMD deliberately does not work: nut-client execs the whole string as one path
+    (siderolabs/extensions#1391). Do not "fix" it to a plain /sbin/poweroff: that drains, and its
+    request would cancel the forced shutdown power-nap-over sends from donkey. #}
 configFiles:
   - content: |-
       MONITOR ups@nut-server-room.lan 1 slaveuser bws://07518fe9-65db-4960-95cc-b3f00157d8fa secondary

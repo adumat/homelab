@@ -250,12 +250,12 @@ wake() {
     warn "no recorded boot_id - cannot prove the cut happened"
   fi
 
-  # S7: upsmon runs as PRIMARY on donkey with 'AT ONBATT -> 120s -> upsmon -c fsd', and every
-  # Talos node is a secondary with SHUTDOWNCMD "/sbin/poweroff --force". Waking nodes while the
-  # UPS reports OB risks FSD powering the whole cluster off again minutes later.
+  # S7: on battery, power-nap-over on donkey force-shuts every Talos node after ~45s, and upsmon
+  # (PRIMARY there) sends the FSD that stops elizabeth after 120s. Waking nodes while the UPS
+  # reports OB risks powering the whole rack off again minutes later.
   local st; st=$(ups_var 'ups.status')
-  echo "$st" | grep -q OB && die "UPS reports OB ($st). Do NOT wake yet: upsmon would FSD after
-       120s and poweroff every node. Wait for a steady OL, then re-run --wake."
+  echo "$st" | grep -q OB && die "UPS reports OB ($st). Do NOT wake yet: power-nap-over and
+       upsmon would power every node off again within 2 minutes. Wait for a steady OL, then re-run --wake."
   echo "$st" | grep -q OL || warn "UPS status is '$st' (not OL) - waking anyway is risky"
   ok "UPS status OK for waking ($st)"
 

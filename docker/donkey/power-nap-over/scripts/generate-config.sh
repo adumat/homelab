@@ -120,7 +120,7 @@ ups:
 # Monitoring configuration
 monitoring:
   check_interval: 300           # Full server ping sweep interval (300s)
-  nut_poll_interval: 30         # NUT status polling in NORMAL state (30s)
+  nut_poll_interval: 10         # NUT status polling in NORMAL state (10s)
   startup_delay: 180            # Wait 3 minutes after UPS is restored
   boot_delay_between_servers: 15  # Delay between servers in same group
   max_ups_wait: 3600            # Maximum time to wait for UPS (1 hour)
@@ -131,6 +131,7 @@ monitoring:
   grace_period_duration: 60     # How long to verify after quick OB->OL (60s)
   shutdown_wait_timeout: 600    # Max time waiting for all nodes to power off (600s)
   fsd_timer_duration: 120       # Must match NUT upssched ONBATT timer (120s)
+  forced_shutdown_delay: 45     # Force Talos nodes off after this long on battery; keep well below fsd_timer_duration
 
 # Talos API configuration
 talos:

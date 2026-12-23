@@ -8,9 +8,10 @@ import yaml
 import requests
 import os
 import traceback
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from enum import Enum, auto
-from typing import List, Dict, Optional, Tuple
+from typing import List, Dict, Optional, Set, Tuple
 
 
 # =============================================================================
@@ -114,6 +115,14 @@ class PushoverNotifier:
         node_list = "\n".join([f"- {n}" for n in nodes])
         self.send("Nodes Shutting Down", f"Shutdown sequence detected:\n\n{node_list}",
                    priority=0)
+
+    def notify_forced_shutdown(self, accepted: List[str], failed: List[str]):
+        if not self.notify_on.get('shutdown_in_progress', True):
+            return
+        message = f"Shutdown without drain sent to: {', '.join(accepted) or 'none'}"
+        if failed:
+            message += f"\n\nFailed, retrying: {', '.join(failed)}"
+        self.send("Forced Node Shutdown", message, priority=1)
 
     def notify_all_nodes_off(self):
         if not self.notify_on.get('all_nodes_off', True):
@@ -346,6 +355,22 @@ class TalosMonitor:
             pass
         return None
 
+    def force_shutdown(self, ip: str) -> Optional[str]:
+        """Ask a node to power off without draining it. Returns an error string, or None if accepted."""
+        if not self.is_available:
+            return "talosctl not available"
+        try:
+            result = subprocess.run(
+                [self.talosctl_path, '--talosconfig', self._talosconfig_path,
+                 '-n', ip, '-e', ip, 'shutdown', '--force', '--wait=false'],
+                capture_output=True, text=True, timeout=10
+            )
+        except (OSError, subprocess.TimeoutExpired) as e:
+            return str(e)
+        if result.returncode != 0:
+            return result.stderr.strip() or f"exit code {result.returncode}"
+        return None
+
 
 # =============================================================================
 # PowerNapOver - State Machine
@@ -381,6 +406,8 @@ class PowerNapOver:
         self._state = AppState.NORMAL
         self._state_entered_at = time.time()
         self._ob_detected_at: Optional[float] = None
+        self._force_accepted: Set[str] = set()
+        self._notified_forced = False
         self._last_ping_sweep: float = 0
         self._notified_power_failure = False
         self._notified_shutdown = False
@@ -600,8 +627,50 @@ class PowerNapOver:
                 self._notified_crash = False
                 print("All servers online. No recovery needed.\n")
 
+    def _force_shutdown_if_due(self, power_status: UPSPowerStatus, status_str: str):
+        """Shut Talos nodes down without drain, ahead of the NUT FSD.
+
+        nut-client on the nodes can only run a draining poweroff, which can outlast the
+        battery. Tracked by time on battery rather than by state, because a single node
+        already being down moves the state machine on before the delay expires.
+        """
+        delay = self.monitoring.get('forced_shutdown_delay')
+        if delay is None:
+            return
+        if power_status == UPSPowerStatus.ONLINE:
+            self._ob_detected_at = None
+            self._force_accepted.clear()
+            self._notified_forced = False
+            return
+        if power_status != UPSPowerStatus.ON_BATTERY:
+            return
+        if self._ob_detected_at is None:
+            self._ob_detected_at = time.time()
+        if time.time() - self._ob_detected_at < delay and 'LB' not in status_str.split():
+            return
+
+        pending = [s for s in self._all_servers
+                   if s.get('type') == 'talos' and s['name'] not in self._force_accepted]
+        if not pending:
+            return
+        print(f"On battery ({status_str}): forcing shutdown of {', '.join(s['name'] for s in pending)}")
+        with ThreadPoolExecutor(len(pending)) as pool:
+            errors = list(pool.map(lambda s: self.talos.force_shutdown(s['ip']), pending))
+        failed = []
+        for server, error in zip(pending, errors):
+            if error is None:
+                self._force_accepted.add(server['name'])
+            else:
+                failed.append(server['name'])
+                print(f"  {server['name']}: forced shutdown failed: {error}")
+        if not self._notified_forced:
+            self.notifier.notify_forced_shutdown(sorted(self._force_accepted), failed)
+            self._notified_forced = True
+
     def _handle_power_failure(self):
         power_status, charge, status_str = self.nut.get_status()
+        # Before the status sweep, which can block on unresponsive nodes.
+        self._force_shutdown_if_due(power_status, status_str)
         fsd_timer = self.monitoring.get('fsd_timer_duration', 120)
 
         # Update server statuses
@@ -674,6 +743,7 @@ class PowerNapOver:
     def _handle_waiting_shutdown(self):
         power_status, charge, status_str = self.nut.get_status()
         shutdown_timeout = self.monitoring.get('shutdown_wait_timeout', 600)
+        self._force_shutdown_if_due(power_status, status_str)
 
         self._update_all_server_statuses()
 
@@ -817,6 +887,7 @@ class PowerNapOver:
         print(f"NUT poll interval: {self.monitoring.get('nut_poll_interval', 30)}s")
         print(f"Full check interval: {self.monitoring['check_interval']}s")
         print(f"FSD timer: {self.monitoring.get('fsd_timer_duration', 120)}s")
+        print(f"Forced Talos shutdown: {self.monitoring.get('forced_shutdown_delay', 'disabled')} (seconds on battery)")
         print(f"Talos monitoring: {'enabled' if self.talos.is_available else 'disabled'}")
         crash_wake_servers = [s['name'] for s in self._all_servers if s.get('auto_wake_on_crash', False)]
         print(f"Auto-wake on crash: {', '.join(crash_wake_servers) if crash_wake_servers else 'none'}")
