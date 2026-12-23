@@ -11,10 +11,5 @@ configMapGenerator:
     files:
       - dashboards/casa.yaml
       - dashboards/impianti.yaml
-      - dashboards/overview.yaml
-      - dashboards/energy.yaml
-      - dashboards/hvac.yaml
-      - dashboards/security.yaml
-      - dashboards/outlets.yaml
     options:
       disableNameSuffixHash: true
