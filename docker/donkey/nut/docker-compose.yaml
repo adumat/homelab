@@ -40,7 +40,7 @@ services:
         NOTIFYFLAG SHUTDOWN SYSLOG+EXEC
         UPSMON
         cat > /output/upssched.conf <<'SCHED'
-        CMDSCRIPT /etc/nut/upssched-cmd
+        CMDSCRIPT /opt/nut-scripts/upssched-cmd
         PIPEFN /tmp/upssched.pipe
         LOCKFN /tmp/upssched.lock
         AT ONBATT * START-TIMER onbatt_shutdown 120
@@ -49,22 +49,23 @@ services:
         AT COMMBAD * START-TIMER commbad 30
         AT COMMOK * CANCEL-TIMER commbad
         SCHED
-        cat > /output/upssched-cmd <<'CMD'
+        cat > /scripts/upssched-cmd <<'CMD'
         #!/bin/sh
         case $1 in
-          onbatt_shutdown) logger -t upssched-cmd "Battery timeout (300s) - initiating FSD"; /sbin/upsmon -c fsd ;;
-          lowbatt_shutdown) logger -t upssched-cmd "Low battery - immediate FSD"; /sbin/upsmon -c fsd ;;
+          onbatt_shutdown) logger -t upssched-cmd "Battery timeout (120s) - initiating FSD"; /usr/sbin/upsmon -c fsd ;;
+          lowbatt_shutdown) logger -t upssched-cmd "Low battery - immediate FSD"; /usr/sbin/upsmon -c fsd ;;
           power_restored) logger -t upssched-cmd "Power restored - shutdown cancelled" ;;
           *) logger -t upssched-cmd "Unrecognized: $1" ;;
         esac
         CMD
-        chmod 755 /output/upssched-cmd
+        chmod 755 /scripts/upssched-cmd
     environment:
       - NUT_ADMIN_PASSWORD=${NUT_ADMIN_PASSWORD}
       - NUT_MONITOR_PASSWORD=${NUT_MONITOR_PASSWORD}
       - NUT_SLAVE_PASSWORD=${NUT_SLAVE_PASSWORD}
     volumes:
       - nut-generated:/output
+      - nut-scripts:/scripts
 
   nut-server:
     image: instantlinux/nut-upsd:latest
@@ -81,8 +82,12 @@ services:
       - '3493:3493'
     volumes:
       - nut-generated:/etc/nut
+      # Outside /etc/nut: the image entrypoint runs `chmod 640 /etc/nut/*`, which
+      # strips the exec bit and makes upssched timers fail silently.
+      - nut-scripts:/opt/nut-scripts:ro
     devices:
       - /dev/bus/usb:/dev/bus/usb
 
 volumes:
+  nut-scripts:
   nut-generated:
