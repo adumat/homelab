@@ -43,7 +43,7 @@ while IFS=',' read -r hostname ip mac is_cp; do
         ip: \"$ip\"
         mac: \"$mac\"
         type: \"talos\"
-        auto_wake_on_crash: false"
+        auto_wake_on_crash: true"
 
     if [ "$is_cp" = "true" ]; then
         if [ -n "$control_plane_nodes" ]; then

@@ -561,6 +561,39 @@ class PowerNapOver:
                 time.sleep(retry_delay)
         print(f"    WOL packets sent ({retry_count}x)")
 
+    def _wait_on_mains(self, seconds: float) -> bool:
+        """Sleep while watching the UPS. Returns False if mains was lost, moving to POWER_FAILURE."""
+        deadline = time.time() + seconds
+        while (remaining := deadline - time.time()) > 0:
+            time.sleep(min(10, remaining))
+            power_status, charge, status_str = self.nut.get_status()
+            if power_status == UPSPowerStatus.ON_BATTERY:
+                print("Power lost during wake sequence! Aborting.")
+                self._ob_detected_at = time.time()
+                self.notifier.notify_power_failure(status_str, charge)
+                self._transition(AppState.POWER_FAILURE)
+                return False
+        return True
+
+    def _wake_in_order(self, servers: List[Dict]) -> bool:
+        """Wake servers by group priority, with the configured delays. False if mains was lost."""
+        names = {s['name'] for s in servers}
+        delay = 0
+        for group in self.server_groups:
+            to_wake = [s for s in group['servers'] if s['name'] in names]
+            if not to_wake:
+                continue
+            print(f"\nWaking group: {group['name']} (Priority {group['priority']})")
+            for server in to_wake:
+                if delay:
+                    print(f"    Waiting {delay}s before next server...")
+                    if not self._wait_on_mains(delay):
+                        return False
+                self._wake_server(server)
+                delay = self.monitoring.get('boot_delay_between_servers', 15)
+            delay = group.get('boot_delay_after_group', 0)
+        return True
+
     # -------------------------------------------------------------------------
     # State handlers
     # -------------------------------------------------------------------------
@@ -620,9 +653,10 @@ class PowerNapOver:
                         print(f"  ({len(notify_only)} server(s) with auto_wake_on_crash=false, skipping)")
                     self.notifier.notify_servers_down(wakeable, total)
                     # Only wake servers with auto_wake_on_crash=true
-                    for server in wakeable:
-                        self._wake_server(server)
-                    self.notifier.notify_recovery_completed(len(wakeable))
+                    if self._wake_in_order(wakeable):
+                        self.notifier.notify_recovery_completed(len(wakeable))
+                        # Count the next sweep from here, so the last servers get time to boot
+                        self._last_ping_sweep = time.time()
             elif not offline:
                 self._notified_crash = False
                 print("All servers online. No recovery needed.\n")
@@ -831,36 +865,15 @@ class PowerNapOver:
 
         self.notifier.notify_recovery_started(groups_to_recover)
 
-        boot_delay_between = self.monitoring.get('boot_delay_between_servers', 15)
-        total_woken = 0
-
-        for group in self.server_groups:
-            offline_in_group = [s for s in group['servers']
-                                if self._server_status.get(s['name']) != NodeStatus.ONLINE]
-            if not offline_in_group:
-                print(f"Skipping group '{group['name']}' - all online")
-                continue
-
-            print(f"\nWaking group: {group['name']} (Priority {group['priority']})")
-            print(f"  Servers to wake: {len(offline_in_group)}")
-
-            for i, server in enumerate(offline_in_group):
-                self._wake_server(server)
-                total_woken += 1
-                if i < len(offline_in_group) - 1:
-                    print(f"    Waiting {boot_delay_between}s before next server...")
-                    time.sleep(boot_delay_between)
-
-            boot_delay_after = group.get('boot_delay_after_group', 0)
-            if boot_delay_after > 0:
-                print(f"\n  Group complete. Waiting {boot_delay_after}s before next group...")
-                time.sleep(boot_delay_after)
+        offline = self._get_offline_servers()
+        if not self._wake_in_order(offline):
+            return
 
         print(f"\n{'='*60}")
         print("Recovery sequence completed!")
         print(f"{'='*60}\n")
 
-        self.notifier.notify_recovery_completed(total_woken)
+        self.notifier.notify_recovery_completed(len(offline))
         self._transition(AppState.NORMAL)
 
     # -------------------------------------------------------------------------

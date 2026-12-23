@@ -194,6 +194,49 @@ class PowerNapOverTest(unittest.TestCase):
         self.talosctl.unlink()
         self.assertFalse(self.make().talos.is_available)
 
+    def test_after_a_restart_wakes_the_nas_then_the_nodes_with_delays(self):
+        app = self.make()
+        self.down = {'10.0.0.5', *NODES.values()}
+        self.tick(app, OL)
+        self.assertEqual(self.woken, [('nas', 1000), ('cp', 1120), ('worker', 1135)])
+        self.assertEqual(app._state, pno.AppState.NORMAL)
+
+    def test_does_not_wait_when_nothing_is_left_to_wake(self):
+        app = self.make()
+        self.down = {'10.0.0.5'}
+        self.tick(app, OL)
+        self.assertEqual(self.woken, [('nas', 1000)])
+        self.assertEqual(self.now, 1000)
+
+    def test_gives_woken_servers_a_full_interval_to_boot(self):
+        app = self.make()
+        self.down = {'10.0.0.5', '10.0.0.10'}
+        self.tick(app, OL)
+        self.tick(app, OL, 299)
+        self.assertEqual(len(self.woken), 2)
+        self.tick(app, OL, 1)
+        self.assertEqual(len(self.woken), 4)
+
+    def test_leaves_servers_without_the_flag_off(self):
+        app = self.make(wake_nodes=False)
+        self.down = {'10.0.0.5', *NODES.values()}
+        self.tick(app, OL)
+        self.assertEqual([name for name, _ in self.woken], ['nas'])
+
+    def test_power_loss_between_wakes_stops_waking(self):
+        for state in (pno.AppState.NORMAL, pno.AppState.WAKING):
+            with self.subTest(state=state):
+                self.woken.clear()
+                app = self.make()
+                app._state = state
+                self.down = {'10.0.0.5', *NODES.values()}
+                self.power_lost_at = self.now + 30
+                self.tick(app, OL)
+                self.assertEqual([name for name, _ in self.woken], ['nas'])
+                self.assertEqual(app._state, pno.AppState.POWER_FAILURE)
+                self.assertLessEqual(self.now, self.power_lost_at + 10)
+                self.power_lost_at = None
+
 
 if __name__ == '__main__':
     unittest.main()
