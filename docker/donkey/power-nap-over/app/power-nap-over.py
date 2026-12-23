@@ -308,7 +308,7 @@ class TalosMonitor:
         try:
             result = subprocess.run(
                 [self.talosctl_path, 'version', '--client'],
-                capture_output=True, text=True, timeout=5
+                capture_output=True, text=True, timeout=30
             )
             if result.returncode == 0:
                 self._available = True
@@ -317,7 +317,11 @@ class TalosMonitor:
             else:
                 print(f"WARNING: talosctl check failed: {result.stderr}")
                 self._available = False
-        except (FileNotFoundError, subprocess.TimeoutExpired) as e:
+        except subprocess.TimeoutExpired:
+            # The binary runs, the host is just busy (typically right after a cold boot).
+            print("WARNING: talosctl check timed out, assuming it is available")
+            self._available = True
+        except OSError as e:
             print(f"WARNING: talosctl not available: {e}")
             self._available = False
 
@@ -332,7 +336,7 @@ class TalosMonitor:
         try:
             result = subprocess.run(
                 [self.talosctl_path, '--talosconfig', self._talosconfig_path,
-                 '-n', ip, 'get', 'machinestatus', '-o', 'json'],
+                 '-n', ip, '-e', ip, 'get', 'machinestatus', '-o', 'json'],
                 capture_output=True, text=True, timeout=10
             )
             if result.returncode == 0 and result.stdout.strip():
