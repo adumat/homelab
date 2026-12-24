@@ -335,9 +335,12 @@ resource "opnsense_firewall_filter" "self_bgp" {
   }
 }
 
-# ── PXE: k8s nodes → firewall TFTP ──────────────────────
-# A wiped node has nothing on disk to boot: it DHCPs, TFTPs ipxe.efi from the
-# firewall, then chains to matchbox on navi. Only the first hop crosses pf.
+# ── PXE: firewall TFTP ──────────────────────────────────
+# A PXE client DHCPs, TFTPs ipxe.efi from the firewall, then chains over HTTP to
+# matchbox on navi (cluster nodes) or netboot.xyz (anything else).
+#
+# Driven by the same `pxe: true` flag as the DHCP boot options, so a zone can
+# never be offered a boot file it is not allowed to fetch.
 #
 # ⚠️ This is the SAME bug as self_bgp above, found the hard way on 2026-08-23:
 # the blanket 'established' rule removed in f304ac4 was carrying TFTP too, and
@@ -346,10 +349,12 @@ resource "opnsense_firewall_filter" "self_bgp" {
 # matchbox logging zero requests. DHCP survived the hardening only because
 # bootps was explicitly re-added; udp/69 was not.
 resource "opnsense_firewall_filter" "self_tftp" {
+  for_each = local.pxe_zones
+
   sequence    = 8
-  description = "servers (k8s nodes) -> firewall TFTP (PXE boot)"
+  description = "${each.key} -> firewall TFTP (PXE boot)"
   enabled     = true
-  interface   = { interface = [local.zone_interface["servers"]] }
+  interface   = { interface = [local.zone_interface[each.key]] }
 
   filter = {
     action      = "pass"
@@ -358,13 +363,18 @@ resource "opnsense_firewall_filter" "self_tftp" {
     protocol    = "UDP"
 
     source = {
-      net = local.zones["servers"].subnet
+      net = each.value.subnet
     }
     destination = {
       net  = "(self)"
       port = "69"
     }
   }
+}
+
+moved {
+  from = opnsense_firewall_filter.self_tftp
+  to   = opnsense_firewall_filter.self_tftp["servers"]
 }
 
 # ── Management access to OPNsense itself (SSH + Web UI) ──

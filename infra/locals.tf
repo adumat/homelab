@@ -51,6 +51,12 @@ locals {
     if try(zone.internet, true) == false
   }
 
+  # Zones offered PXE boot
+  pxe_zones = {
+    for name, zone in local.dhcp_zones : name => zone
+    if try(zone.pxe, false)
+  }
+
   # ── DHCP static hosts (flattened) ──────────────────────
   all_static_hosts = flatten([
     for zone_name, zone in local.zones : [
