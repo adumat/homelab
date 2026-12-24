@@ -1,30 +1,31 @@
 #!/bin/bash
 set -euo pipefail
 
-# https://factory.talos.dev/?arch=amd64&bootloader=auto&cmdline-set=true&extensions=-&extensions=siderolabs%2Fi915&extensions=siderolabs%2Fintel-ucode&extensions=siderolabs%2Fiscsi-tools&extensions=siderolabs%2Fmei&extensions=siderolabs%2Fnfsrahead&extensions=siderolabs%2Fnut-client&extensions=siderolabs%2Fnvme-cli&extensions=siderolabs%2Futil-linux-tools&platform=metal&target=metal&version=1.12.1
-SCHEMATIC_ID="26034a8501cbcbc2a9788b3e5b74c04ceae8637e07b4a8075a1f41f5e0579615"
+# Same schematic as the installer image (`just talos gen-schematic-id`): a maintenance-mode
+# kernel older than the cluster can reject a machine config that uses newer documents.
 VERSION=$(yq -e '.talosVersion' /work/talos/talenv.yaml)
+SCHEMATIC_ID=$(yq -e '.schematic' /work/talos/talconfig.yaml \
+  | curl -sfX POST --data-binary @- https://factory.talos.dev/schematics \
+  | yq -p json -e '.id')
+[[ "$SCHEMATIC_ID" =~ ^[0-9a-f]{64}$ ]] || { echo "bad schematic ID: '${SCHEMATIC_ID}'" >&2; exit 1; }
 
 ASSETS_DIR="/assets"
+TALOS_DIR="$ASSETS_DIR/talos"
+STAMP="$VERSION $SCHEMATIC_ID"
 
-mkdir -p "$ASSETS_DIR/talos"
+mkdir -p "$TALOS_DIR"
 
-# Check TALOS_VERSION.txt
-if [ -f "$ASSETS_DIR/talos/TALOS_VERSION.txt" ]; then
-  FILE_VERSION=$(cat "$ASSETS_DIR/talos/TALOS_VERSION.txt")
+if [ "$(cat "$TALOS_DIR/STAMP" 2>/dev/null)" = "$STAMP" ]; then
+  echo "Talos assets already downloaded ($STAMP)"
 else
-  FILE_VERSION="N/A"
-fi
-
-if [ "$VERSION" = "$FILE_VERSION" ]; then
-  echo "Talos assets already downloaded for version ($VERSION)"
-else
-  echo "Downloading Talos assets for version $VERSION..."
-  curl -L -o "$ASSETS_DIR/talos/kernel-amd64" "https://factory.talos.dev/image/$SCHEMATIC_ID/$VERSION/kernel-amd64"
-  curl -L -o "$ASSETS_DIR/talos/kernel-arm64" "https://factory.talos.dev/image/$SCHEMATIC_ID/$VERSION/kernel-arm64"
-  curl -L -o "$ASSETS_DIR/talos/initramfs-amd64.xz" "https://factory.talos.dev/image/$SCHEMATIC_ID/$VERSION/initramfs-amd64.xz"
-  curl -L -o "$ASSETS_DIR/talos/initramfs-arm64.xz" "https://factory.talos.dev/image/$SCHEMATIC_ID/$VERSION/initramfs-arm64.xz"
-  echo "$VERSION" > "$ASSETS_DIR/talos/TALOS_VERSION.txt"
+  echo "Downloading Talos assets ($STAMP)..."
+  for f in kernel-amd64 kernel-arm64 initramfs-amd64.xz initramfs-arm64.xz; do
+    # matchbox serves this directory live: never expose a half-written file.
+    curl -fL -o "$TALOS_DIR/$f.tmp" "https://factory.talos.dev/image/$SCHEMATIC_ID/$VERSION/$f"
+    mv "$TALOS_DIR/$f.tmp" "$TALOS_DIR/$f"
+  done
+  echo "$VERSION" > "$TALOS_DIR/TALOS_VERSION.txt"
+  echo "$STAMP" > "$TALOS_DIR/STAMP"
 fi
 
 # iPXE assets
