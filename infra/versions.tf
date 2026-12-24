@@ -4,11 +4,11 @@ terraform {
   required_providers {
     proxmox = {
       source  = "bpg/proxmox"
-      version = "~> 0.126"
+      version = "~> 0.127"
     }
     opnsense = {
       source  = "browningluke/opnsense"
-      version = "~> 0.26"
+      version = "~> 0.28"
     }
     restapi = {
       source  = "Mastercard/restapi"
