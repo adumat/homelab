@@ -44,7 +44,7 @@ a dedicated local *View Only* controller account. Phones that live in the house 
 | Automation | Uses | Effect |
 |---|---|---|
 | Christmas decorations schedule | `anyone_home` | Decorations only while someone is home |
-| HVAC schedule | `anyone_home` | A schedule block starts a floor only while someone is home. After 30 minutes of empty house both floors go off, circuits started by hand included; on return, floors inside an active block come back on |
+| HVAC schedule | `anyone_home` | A schedule block starts a floor only while someone is home. After 30 minutes of empty house both floors go off, circuits started by hand included, unless the HVAC Auto Off timer is running (it then decides when they stop); on return, floors inside an active block come back on |
 
 A false away therefore turns the heating off; check this table before changing a grace period
 or a group.
