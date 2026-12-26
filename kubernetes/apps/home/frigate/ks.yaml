@@ -7,7 +7,6 @@ metadata:
   namespace: &namespace home
 spec:
   components:
-    - ../../../../components/nfs-scaler
     - ../../../../components/kopiur
     - ../../../../components/gpu
   path: ./kubernetes/apps/home/frigate/app

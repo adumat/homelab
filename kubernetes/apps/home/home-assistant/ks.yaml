@@ -10,7 +10,6 @@ spec:
     labels:
       app.kubernetes.io/name: *app
   components:
-    - ../../../../components/nfs-scaler
     - ../../../../components/kopiur
   interval: 1h
   path: ./kubernetes/apps/home/home-assistant/app

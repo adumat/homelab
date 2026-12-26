@@ -6,7 +6,6 @@ metadata:
   name: kopia
 spec:
   components:
-    - ../../../../components/nfs-scaler
     - ../../../../components/oidc-auth
   # No dependsOn volsync any more: this is a read-only browser for the retired
   # repository at /mnt/safe/backups/volsync, and it never needed the operator -
