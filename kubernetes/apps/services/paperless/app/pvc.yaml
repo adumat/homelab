@@ -3,15 +3,15 @@
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: paperless-media
+  name: paperless-library
 spec:
   capacity:
     storage: 1Mi
   accessModes:
     - ReadWriteMany
   nfs:
-    server: elizabeth.lan
-    path: /mnt/user/paperless
+    server: shuckle.lan
+    path: /mnt/safe/apps/paperless
   mountOptions:
     - nfsvers=4
     - soft
@@ -20,9 +20,9 @@ spec:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: paperless-media
+  name: paperless-library
 spec:
-  volumeName: paperless-media
+  volumeName: paperless-library
   storageClassName: ""
   accessModes:
     - ReadWriteMany

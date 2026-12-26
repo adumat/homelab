@@ -72,7 +72,7 @@ spec:
         existingClaim: *app
       srv:
         type: nfs
-        server: elizabeth.lan
-        path: /mnt/user/media/share
+        server: shuckle.lan
+        path: /mnt/safe/users/share
       tmp:
         type: emptyDir

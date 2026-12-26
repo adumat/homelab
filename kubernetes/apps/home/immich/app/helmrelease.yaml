@@ -42,7 +42,7 @@ spec:
         enabled: true
       persistence:
         library:
-          existingClaim: immich-photos
+          existingClaim: immich-library
     valkey:
       enabled: false
     server:
