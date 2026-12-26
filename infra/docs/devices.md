@@ -11,6 +11,7 @@ Default VLAN — any untagged port gets untrusted by default.
 |--------|-----|-----------|------------|
 | elizabeth (NAS) | 14:da:e9:4d:e7:65 | 10.1.10.2 | Wired HPE port 17 |
 | donkey | ee:33:32:65:7e:84 | 10.1.10.3 | Wired HPE port 18 |
+| shuckle (TrueNAS) | b0:82:e2:c5:fe:a2 | 10.1.10.6 | Wired, study switch (VLAN 10 tagged) |
 | bulbasaur | 1c:69:7a:a5:93:fc | 10.1.10.10 | Wired HPE port 21 |
 | charmander | f8:b4:6a:a5:87:ed | 10.1.10.11 | Wired HPE port 19 |
 | magikarp | e8:6a:64:a4:89:ca | 10.1.10.21 | Wired HPE port 22 |

@@ -78,6 +78,9 @@ zones:
       - name: switch-main
         mac: '04:09:73:36:1b:a0'
         ip: 10.1.10.4
+      - name: shuckle
+        mac: 'b0:82:e2:c5:fe:a2'
+        ip: 10.1.10.6
       - name: navi
         mac: 'bc:24:11:7d:21:95'
         ip: 10.1.10.5
