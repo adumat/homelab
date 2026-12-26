@@ -1,15 +1,13 @@
 # Managed by doco-cd from git. Do not edit on the host.
 #
 # db_engine = sqlite, NOT the default lmdb: garage's docs warn LMDB "files have a
-# tendency of becoming corrupted after an unclean shutdown", which is elizabeth's
-# demonstrated failure mode (2026-07-29 and 2026-08-19).
+# tendency of becoming corrupted after an unclean shutdown", which this homelab
+# has demonstrated (2026-07-29 and 2026-08-19).
 #
-# metadata_dir is bind-mounted from /mnt/disk2/appdata/garage: XFS, because
-# elizabeth has no btrfs or ZFS pool. Garage issue #1200: the maintainer
-# attributes malformed databases to "unclean shutdown + non-resilient
-# filesystem", counting BTRFS/ZFS resilient and ext4/XFS non-resilient, so the
-# daily metadata snapshots below are the recovery path after a bad shutdown.
-# The disk path, not /mnt/user/..., keeps SQLite off Unraid's FUSE layer.
+# metadata_dir is the ZFS dataset safe/backups/garage-meta. Garage issue #1200:
+# the maintainer attributes malformed databases to "unclean shutdown +
+# non-resilient filesystem" and counts ZFS as resilient, so this is the safer
+# half; the daily metadata snapshots below stay as the recovery path.
 metadata_dir = "/var/lib/garage/meta"
 data_dir     = "/var/lib/garage/data"
 db_engine    = "sqlite"
@@ -23,16 +21,9 @@ db_engine    = "sqlite"
 # index - lose that and the data blocks survive but are unreferenced, so the
 # record of every past backup is gone and garage has to be rebuilt from scratch.
 #
-# Worth it specifically on THIS host: garage's docs warn its metadata engine
-# "can become corrupted after an unclean shutdown", and elizabeth has had two
-# unclean shutdowns in three weeks.
-#
-# ⚠️ Do NOT rebuild the discarded companion to this - a host cron copying
-# snapshots out for 7-day retention. That was tried and removed: a script on a
-# vfat filesystem that cannot carry an execute bit, a cron in a RAM filesystem
-# needing /boot/config/go to survive reboots, and an unmonitored job. Four
-# fragilities for a marginal gain, and all on the same NVMe pool, so no defence
-# against the disk loss that actually threatens this.
+# Longer retention comes from the ZFS snapshot task on safe/backups, not from a
+# host cron copying these out: that was tried on elizabeth and removed as an
+# unmonitored job for a marginal gain.
 metadata_auto_snapshot_interval = "24h"
 
 # Single node. Stated explicitly rather than left implicit: this is NOT
