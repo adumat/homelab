@@ -13,6 +13,7 @@ spec:
       static:
         - donkey.lan
         - elizabeth.lan
+        - shuckle.lan
 ---
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/monitoring.coreos.com/probe_v1.json
 apiVersion: monitoring.coreos.com/v1
@@ -27,6 +28,7 @@ spec:
     staticConfig:
       static:
         - elizabeth.lan:2049
+        - shuckle.lan:2049
 ---
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/monitoring.coreos.com/probe_v1.json
 apiVersion: monitoring.coreos.com/v1
