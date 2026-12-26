@@ -6,7 +6,7 @@ It polls a Git repository and applies Docker Compose changes to the host.
 ## How It Works
 
 - Polls this repository (`refs/heads/main`) every **180 seconds**
-- Each server has a **profile** (donkey, elizabeth or navi) that determines which services to manage
+- Each server has a **profile** (donkey, elizabeth, navi or shuckle) that determines which services to manage
 - The bootstrap script detects the hostname and starts the matching profile
 - Docker Compose stacks under `docker/<profile>/` are auto-discovered (depth 1), and
   `auto_discovery.delete: true` means removing a stack directory removes it from the host
@@ -20,6 +20,7 @@ It polls a Git repository and applies Docker Compose changes to the host.
 | donkey    | `.doco-cd.yaml`          | `docker/donkey/`    |
 | elizabeth | `.doco-cd.elizabeth.yaml`| `docker/elizabeth/` |
 | navi      | `.doco-cd.navi.yaml`     | `docker/navi/`      |
+| shuckle   | `.doco-cd.shuckle.yaml`  | `docker/shuckle/`   |
 
 ## Prerequisites
 
@@ -64,6 +65,21 @@ BWS_ACCESS_TOKEN=${BWS_ACCESS_TOKEN}
 EOF
 ```
 
+## shuckle (TrueNAS)
+
+shuckle does not use `bootstrap.sh`. TrueNAS gives no login user Docker access and its middleware
+owns every compose project, so doco-cd runs there as a **custom app** built from
+[`compose.shuckle.yaml`](compose.shuckle.yaml), with the poll configuration inline.
+
+1. Configure the apps pool once (Apps > Settings > Choose Pool, or `docker.update` with `pool`).
+2. Create `/mnt/safe/apps/doco-cd/.env`, owner root, mode `0600`, holding `GIT_ACCESS_TOKEN=` and
+   `SECRET_PROVIDER_ACCESS_TOKEN=` (the Bitwarden token; note the name differs from `.env` on the
+   other hosts, because nothing renames it here).
+3. Install the app from `compose.shuckle.yaml`.
+
+When Renovate bumps the image in that file, update the app with the new YAML: nothing on the host
+watches it.
+
 ## Configuration
 
 ### Poll configuration
@@ -79,6 +95,7 @@ Each profile has its own file in the repo root, all with the same shape: `workin
 - `.doco-cd.yaml` → `docker/donkey/`
 - `.doco-cd.elizabeth.yaml` → `docker/elizabeth/`
 - `.doco-cd.navi.yaml` → `docker/navi/`
+- `.doco-cd.shuckle.yaml` → `docker/shuckle/`
 
 `external_secrets:` maps an environment variable name to a Bitwarden secret **UUID**, and those
 variables are what `${VAR}` references in a compose file resolve to:
