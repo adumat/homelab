@@ -28,7 +28,7 @@ endpoints:
 
   - name: Garage S3
     group: storage
-    url: http://${SECRET_NAS_NAME}:3900
+    url: http://shuckle.lan:3900
     interval: 1m
     conditions:
       # [CONNECTED] first, and it is the one that matters. With only

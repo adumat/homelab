@@ -38,7 +38,7 @@ metadata:
 spec:
   staticConfigs:
     - targets:
-        - ${SECRET_NAS_NAME}:3903
+        - shuckle.lan:3903
   metricsPath: /metrics
   authorization:
     type: Bearer

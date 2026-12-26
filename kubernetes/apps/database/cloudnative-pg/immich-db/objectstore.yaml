@@ -6,7 +6,7 @@ metadata:
   name: garage-immich
 spec:
   configuration:
-    endpointURL: http://elizabeth.lan:3900
+    endpointURL: http://shuckle.lan:3900
     destinationPath: s3://immich/
     s3Credentials:
       accessKeyId:
