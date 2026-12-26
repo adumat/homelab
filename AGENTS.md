@@ -26,7 +26,7 @@ containers on three hosts, and a few home-grown applications.
 | Secrets | Bitwarden Secrets Manager + External Secrets Operator |
 | Charts | bjw-s `app-template` 5.0.1, via `chartRef` → shared `OCIRepository` |
 | Router and hypervisor | OpenTofu against OPNsense and Proxmox |
-| Docker on hosts | doco-cd (GitOps for compose) on donkey, elizabeth, navi |
+| Docker on hosts | doco-cd (GitOps for compose) on donkey, navi, shuckle |
 
 ### Cluster
 
@@ -148,7 +148,7 @@ Four, under `kubernetes/components/`. Added to `spec.components` in a `ks.yaml`.
 | `common` | 15 (in namespace `kustomization.yaml` files, not in `ks.yaml`) | creates the Namespace, Flux alerts, the app-template `OCIRepository`, the SOPS secret |
 | `persistence` | 18 | PVC + VolSync `ReplicationSource`/`Destination` |
 | `oidc-auth` | 14 | OIDC `SecurityPolicy` + the client's `ExternalSecret` |
-| `nfs-scaler` | 8 | KEDA `ScaledObject` that scales apps to zero when NFS is unhealthy |
+| `nfs-scaler` | 11 | KEDA `ScaledObject` that scales elizabeth's NFS consumers to zero when NFS is unhealthy |
 
 `common` is a special case: it lives in the namespace's `kustomization.yaml`, and the
 `Namespace` it contains has `name: _`, renamed by the parent kustomization's `namespace:`
@@ -908,8 +908,8 @@ kubectl annotate scaledobject <app> -n <ns> autoscaling.keda.sh/paused-replicas=
 kubectl annotate scaledobject <app> -n <ns> autoscaling.keda.sh/paused-replicas-
 ```
 
-Affected: `frigate`, `home-assistant`, `kopia`, `qbittorrent`, `radarr`, `sonarr`, `jellyfin`,
-`romm`.
+Affected: every app whose `ks.yaml` lists `components/nfs-scaler` — the ones that still mount
+from elizabeth (`qbittorrent`, `radarr`, `sonarr`, `jellyfin` and the rest of the media stack).
 
 **3. Verify with a per-file checksum manifest, and wait for the pod to finish.** A `du` total or
 a directory listing proves nothing — a populator PVC binds and mounts happily while empty. Run
@@ -1244,6 +1244,10 @@ problem *and* stale mounts *and* slow backups, all from the same root cause.
 The most annoying recurring failure in the cluster, and it is **not solved**. You need to
 recognise it, because it shows up disguised as something else.
 
+It applies to **elizabeth only**. shuckle (TrueNAS) serves immich, paperless, romm, frigate's
+recordings, Home Assistant's backups, the kopia browser and filebrowser from ZFS, whose file IDs
+are stable, so those apps carry no `nfs-scaler` and `NfsScalerCoverageGap` ignores them.
+
 **What happens.** `/mnt/user` is shfs, Unraid's FUSE layer, and it does not hand out stable
 inode numbers. When shfs reassigns the fileid for a path an NFS client has cached, the client
 invalidates the handle and every later operation returns `ESTALE`. The trigger is shfs's
@@ -1287,7 +1291,7 @@ mover never started. Read the mover pod's events, not the ClusterRepository cond
 a Job has nothing to scale. The 14 scaler-covered apps self-heal, Jobs do not. This is why the
 kopiur repository moved to garage S3 (`ClusterRepository/garage`) on 2026-10-03. The retired NFS
 repository `nas` was removed from git on 2026-10-28, because its hourly catalog-discovery Job kept
-dying on stale handles and paging; its data is still on elizabeth at `/mnt/user/backups/kopiur`,
+dying on stale handles and paging; its data is archived on shuckle at `/mnt/safe/backups/archive/kopiur`,
 password in the `kopiur-nas` Bitwarden secret. Any other Job that mounts NFS still needs the manual recovery: cordon the bad
 node and reboot it.
 
@@ -1329,8 +1333,8 @@ once the node's NFS client state is poisoned — see the `fileid changed` case a
 replacement pod's fresh mount is stale on its first `stat`. Then the sequence is: cordon the
 node so the workload lands elsewhere, confirm it succeeds there, and reboot the bad node.
 
-**Recovery is automatic.** The `nfs-scaler` component — now on **all 14** NFS consumers, not
-8 — scales an app to zero when either elizabeth is unreachable or that app's own mount has been
+**Recovery is automatic.** The `nfs-scaler` component — on every app that mounts from
+elizabeth — scales an app to zero when either elizabeth is unreachable or that app's own mount has been
 stale for 5 minutes, then back up, which is what forces a clean remount. Scaling to zero *is*
 the pod deletion above, so no controller holds delete permissions.
 
@@ -1339,7 +1343,7 @@ the pod deletion above, so no controller holds delete permissions.
 reachability as "server down" would park the apps, unmount their volumes, remove the series
 cluster-wide, and nothing could scale them back.
 
-`NfsScalerCoverageGap` fires when an app mounts NFS but has no ScaledObject — the August 2026
+`NfsScalerCoverageGap` fires when an app mounts NFS from elizabeth but has no ScaledObject — the August 2026
 incident hit metube and pyload-ng precisely because nobody had opted them in.
 
 **Mount configuration.** `/etc/nfsmount.conf` is globally overwritten by
@@ -1352,8 +1356,8 @@ that pinned **every** mount fails with `mount.nfs: Protocol not supported`. Inli
 `type: nfs` volumes die, PVs with explicit `mountOptions` survive, and `showmount`/`rpcinfo`
 look perfectly healthy.
 
-Nine apps mount NFS inline with `type: nfs` (frigate, home-assistant, kopia, qbittorrent,
-radarr, sonarr, filebrowser, jellyfin, romm): those are the exposed ones.
+Of the apps mounting elizabeth, all but pyload-ng and metube (static PVs) do it inline with
+`type: nfs`: those are the exposed ones.
 
 A structural fix is on the roadmap. Until it lands, this section is the procedure.
 
