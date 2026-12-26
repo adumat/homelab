@@ -479,6 +479,27 @@ the runner happened to land on. It looks broken — four other nodes get nothing
 the LAN instead of from the internet. Without spegel the workflow would be close to
 pointless.
 
+⚠️ **A green check does not mean the image is still cached at merge time.** Until the PR
+merges no container uses the image, so kubelet's image GC removes it like any stale image
+once that node's imagefs crosses `imageGCHighThresholdPercent` (75%). Hit 2026-12-10: the
+workflow had seeded the ~20 images of the open Renovate PRs onto magikarp, and at 03:35 UTC
+magikarp reached 76% and GC removed all 20 (matched by exact byte size). Three hours later
+ten PRs merged within four minutes, so every new image had to come from the internet, all at
+once: romm, home-assistant and frigate took 10–15 minutes to pull.
+
+Check whether a node still holds the image before relying on it. An image pulled as
+`repo:tag@sha256:…` is listed under its digest only, so search for the digest:
+
+```sh
+for ip in 10.1.10.10 10.1.10.11 10.1.10.12 10.1.10.21 10.1.10.23; do
+  mise exec -- talosctl -n $ip image list | grep -F '<sha256 digest>'
+done
+mise exec -- talosctl -n <ip> logs kubelet | grep 'over the high threshold'   # when GC last ran
+```
+
+A slow pull no longer breaks an upgrade, because failed upgrades are retried rather than
+rolled back (see `kubernetes/flux/cluster/ks.yaml`). It only delays it.
+
 ### Backups: kopiur and VolSync both exist, and they are not interchangeable
 
 Two backup components live side by side while kopiur is being validated:
@@ -854,7 +875,8 @@ only once the count *exceeds* the threshold, so the number must sit **below** th
 level to do anything — the default 12500 never fires on five nodes, and 50 would have deleted
 4 of 54. `NodeVarSpaceLow` warns at 20% free, ahead of the 15% eviction line.
 
-Why the margin is thin at all: `/var` is capped at 50 GiB and containerd stores each image
+Why the margin was thin: `/var` was capped at 50 GiB on every node. It is now sized per node
+(`ephemeralMaxSize` in `talconfig.yaml`, 90–200 GiB), but containerd still stores each image
 **twice**, unpacked snapshots *and* content blobs, because spegel needs
 `discard_unpacked_layers = false`.
 
