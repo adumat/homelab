@@ -6,7 +6,7 @@ It polls a Git repository and applies Docker Compose changes to the host.
 ## How It Works
 
 - Polls this repository (`refs/heads/main`) every **180 seconds**
-- Each server has a **profile** (donkey, elizabeth, navi or shuckle) that determines which services to manage
+- Each server has a **profile** (donkey, navi or shuckle) that determines which services to manage
 - The bootstrap script detects the hostname and starts the matching profile
 - Docker Compose stacks under `docker/<profile>/` are auto-discovered (depth 1), and
   `auto_discovery.delete: true` means removing a stack directory removes it from the host
@@ -18,7 +18,6 @@ It polls a Git repository and applies Docker Compose changes to the host.
 | Profile   | Config file              | Working directory   |
 |-----------|--------------------------|---------------------|
 | donkey    | `.doco-cd.yaml`          | `docker/donkey/`    |
-| elizabeth | `.doco-cd.elizabeth.yaml`| `docker/elizabeth/` |
 | navi      | `.doco-cd.navi.yaml`     | `docker/navi/`      |
 | shuckle   | `.doco-cd.shuckle.yaml`  | `docker/shuckle/`   |
 
@@ -85,7 +84,8 @@ watches it.
 ### Poll configuration
 
 - `poll-donkey.yaml` — polls `refs/heads/main`, interval 180s
-- `poll-elizabeth.yaml` — polls `refs/heads/main`, interval 180s, target `elizabeth`
+- `poll-navi.yaml` — polls `refs/heads/main`, interval 180s, target `navi`
+- shuckle — inline `POLL_CONFIG` in `compose.shuckle.yaml`, target `shuckle`
 
 ### Project configuration
 
@@ -93,7 +93,6 @@ Each profile has its own file in the repo root, all with the same shape: `workin
 `auto_discovery`, and an optional `external_secrets:` map.
 
 - `.doco-cd.yaml` → `docker/donkey/`
-- `.doco-cd.elizabeth.yaml` → `docker/elizabeth/`
 - `.doco-cd.navi.yaml` → `docker/navi/`
 - `.doco-cd.shuckle.yaml` → `docker/shuckle/`
 
