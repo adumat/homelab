@@ -149,7 +149,7 @@ Under `kubernetes/components/`. Added to `spec.components` in a `ks.yaml`.
 | `persistence` | 18 | PVC + VolSync `ReplicationSource`/`Destination` |
 | `oidc-auth` | 14 | OIDC `SecurityPolicy` + the client's `ExternalSecret` |
 | `nfs-scaler` | 17 | KEDA `ScaledObject` that parks an app while its NFS server (`NFS_SERVER`, no default) fails blackbox-exporter's port-2049 probe for 3 minutes |
-| `parked` | temporary | pins every `ScaledObject` of the app at zero replicas; list it after `nfs-scaler` |
+| `parked` | temporary | pins every `ScaledObject` of the app at zero replicas and suspends its `HelmRelease`, so an upgrade cannot restore the chart's replicas; list it after `nfs-scaler` |
 
 `common` is a special case: it lives in the namespace's `kustomization.yaml`, and the
 `Namespace` it contains has `name: _`, renamed by the parent kustomization's `namespace:`
