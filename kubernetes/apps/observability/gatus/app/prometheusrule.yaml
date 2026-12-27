@@ -11,8 +11,6 @@ spec:
         - alert: GatusEndpointDown
           expr: |-
             gatus_results_endpoint_success{group=~"external|services"} == 0
-          # Longer than an nfs-scaler remount cycle (~6m), which takes the app
-          # down on purpose.
           for: 10m
           annotations:
             summary: >-
