@@ -90,10 +90,9 @@ spec:
       config:
         existingClaim: *app
       downloads:
-        existingClaim: metube-media
+        existingClaim: metube-downloads
         globalMounts:
           - path: /downloads
-            subPath: downloads
       cache:
         type: emptyDir
         globalMounts:

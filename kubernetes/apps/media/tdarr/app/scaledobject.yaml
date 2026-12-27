@@ -28,7 +28,7 @@ spec:
         # Parking matters more here than for a reader: tdarr WRITES to the
         # media exports, so an outage must stop it, not slow it.
         query: >-
-          max(max_over_time(probe_success{job="probe/observability/nfs",instance="elizabeth.lan:2049"}[3m]))
+          max(max_over_time(probe_success{job="probe/observability/nfs",instance="shuckle.lan:2049"}[3m]))
           or vector(1)
         threshold: "1"
         ignoreNullValues: "0"
@@ -56,7 +56,7 @@ spec:
         # Identical trigger to tdarr-server: both Deployments mount the same
         # two NFS exports, so both must park together.
         query: >-
-          max(max_over_time(probe_success{job="probe/observability/nfs",instance="elizabeth.lan:2049"}[3m]))
+          max(max_over_time(probe_success{job="probe/observability/nfs",instance="shuckle.lan:2049"}[3m]))
           or vector(1)
         threshold: "1"
         ignoreNullValues: "0"
@@ -85,7 +85,7 @@ spec:
         # keeps running on a dead mount while the others park. Same query as
         # the other two on purpose - all three park together.
         query: >-
-          max(max_over_time(probe_success{job="probe/observability/nfs",instance="elizabeth.lan:2049"}[3m]))
+          max(max_over_time(probe_success{job="probe/observability/nfs",instance="shuckle.lan:2049"}[3m]))
           or vector(1)
         threshold: "1"
         ignoreNullValues: "0"

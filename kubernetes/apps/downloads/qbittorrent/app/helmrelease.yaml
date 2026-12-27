@@ -197,8 +197,8 @@ spec:
               - path: /config
       media:
         type: nfs
-        server: elizabeth.lan
-        path: /mnt/user/media/torrent
+        server: shuckle.lan
+        path: /mnt/safe/scratch/torrent
       dnsdist:
         type: configMap
         name: qbittorrent-dnsdist

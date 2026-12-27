@@ -3,26 +3,28 @@
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: metube-media
+  name: metube-downloads
 spec:
   capacity:
     storage: 1Mi
   accessModes:
     - ReadWriteMany
   nfs:
-    server: elizabeth.lan
-    path: /mnt/user/media
+    server: shuckle.lan
+    path: /mnt/safe/scratch/downloads
   mountOptions:
-    - nfsvers=4
+    - nfsvers=4.2
     - soft
-    - timeo=30
+    - timeo=50
+    - retrans=3
+    - noatime
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: metube-media
+  name: metube-downloads
 spec:
-  volumeName: metube-media
+  volumeName: metube-downloads
   storageClassName: ""
   accessModes:
     - ReadWriteMany

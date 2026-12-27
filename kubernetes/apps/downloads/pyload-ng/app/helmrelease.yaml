@@ -123,12 +123,11 @@ spec:
             app:
               - path: /config
       media:
-        existingClaim: pyload-ng-media
+        existingClaim: pyload-ng-downloads
         advancedMounts:
           pyload-ng:
             app:
               - path: /downloads
-                subPath: downloads
       dnsdist:
         type: configMap
         name: pyload-ng-dnsdist

@@ -95,7 +95,22 @@ spec:
             readOnly: true
       media:
         type: nfs
-        server: elizabeth.lan
-        path: /mnt/user/media
+        server: shuckle.lan
+        path: /mnt/media/library
         globalMounts:
           - path: /media
+      # torrent and downloads live on the safe pool, the library on media.
+      # Mounting them under /media keeps the paths the app's database stores;
+      # hardlinks between the two are impossible, so imports copy.
+      torrent:
+        type: nfs
+        server: shuckle.lan
+        path: /mnt/safe/scratch/torrent
+        globalMounts:
+          - path: /media/torrent
+      downloads:
+        type: nfs
+        server: shuckle.lan
+        path: /mnt/safe/scratch/downloads
+        globalMounts:
+          - path: /media/downloads
