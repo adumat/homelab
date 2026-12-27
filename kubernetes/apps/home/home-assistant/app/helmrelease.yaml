@@ -196,9 +196,3 @@ spec:
             copy-dashboards:
               - path: /dashboards-src
                 readOnly: true
-      media:
-        type: nfs
-        server: shuckle.lan
-        path: /mnt/safe/backups/home-assistant
-        globalMounts:
-          - path: /config/backups
