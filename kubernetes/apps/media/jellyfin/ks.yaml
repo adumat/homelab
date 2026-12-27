@@ -13,18 +13,8 @@ spec:
     - ../../../../components/nfs-scaler
     - ../../../../components/kopiur
     - ../../../../components/gpu
+    - ../../../../components/parked
   interval: 1h
-  # Parked until this app's NAS pool has moved to shuckle.
-  patches:
-    - target:
-        kind: ScaledObject
-      patch: |-
-        apiVersion: keda.sh/v1alpha1
-        kind: ScaledObject
-        metadata:
-          name: _
-          annotations:
-            autoscaling.keda.sh/paused-replicas: "0"
   path: ./kubernetes/apps/media/jellyfin/app
   dependsOn:
     - name: intel-gpu-resource-driver

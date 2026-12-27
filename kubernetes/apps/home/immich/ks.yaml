@@ -8,18 +8,9 @@ spec:
   commonMetadata:
     labels:
       app.kubernetes.io/name: *app
+  components:
+    - ../../../../components/parked
   interval: 1h
-  # Parked until this app's NAS pool has moved to shuckle.
-  patches:
-    - target:
-        kind: ScaledObject
-      patch: |-
-        apiVersion: keda.sh/v1alpha1
-        kind: ScaledObject
-        metadata:
-          name: _
-          annotations:
-            autoscaling.keda.sh/paused-replicas: "0"
   path: ./kubernetes/apps/home/immich/app
   dependsOn:
     - name: external-secrets-store
