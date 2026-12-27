@@ -30,9 +30,10 @@ download_talosctl() {
     echo "Installed talosctl ${talos_version} (${arch}) to ${BIN_DIR}/talosctl"
 }
 
-# Get elizabeth (NAS) from networks.yaml (source of truth)
-elizabeth_mac=$(yq eval '.zones.servers.static_hosts[] | select(.name == "elizabeth") | .mac' "$NETWORKS")
-elizabeth_ip=$(yq eval '.zones.servers.static_hosts[] | select(.name == "elizabeth") | .ip' "$NETWORKS")
+# Get the NAS from networks.yaml (source of truth)
+NAS_NAME="shuckle"
+nas_mac=$(yq eval ".zones.servers.static_hosts[] | select(.name == \"$NAS_NAME\") | .mac" "$NETWORKS")
+nas_ip=$(yq eval ".zones.servers.static_hosts[] | select(.name == \"$NAS_NAME\") | .ip" "$NETWORKS")
 
 # Parse control plane and workers from talconfig
 control_plane_nodes=""
@@ -93,9 +94,9 @@ server_groups:
     priority: 1
     boot_delay_after_group: 120  # Wait 2 minutes after NAS before starting next group
     servers:
-      - name: "elizabeth"
-        ip: "$elizabeth_ip"
-        mac: "$elizabeth_mac"
+      - name: "$NAS_NAME"
+        ip: "$nas_ip"
+        mac: "$nas_mac"
         type: "nas"
         auto_wake_on_crash: true
 
