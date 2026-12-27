@@ -28,6 +28,7 @@ spec:
         kind: Secret
     substitute:
       APP: *app
+      NFS_SERVER: elizabeth.lan
       KOPIUR_CAPACITY: 10Gi
       CRON_EXPRESSION: '30 0 * * *'
   prune: true

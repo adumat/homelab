@@ -22,6 +22,7 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      NFS_SERVER: elizabeth.lan
     substituteFrom:
       - name: cluster-secrets
         kind: Secret
