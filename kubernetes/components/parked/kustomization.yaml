@@ -16,3 +16,15 @@ patches:
         name: _
         annotations:
           autoscaling.keda.sh/paused-replicas: "0"
+  # A paused ScaledObject scales to zero once and then stops managing replicas,
+  # so any Helm upgrade would put the chart's replica count back. Suspending the
+  # release keeps upgrades from waking the app.
+  - target:
+      kind: HelmRelease
+    patch: |-
+      apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: _
+      spec:
+        suspend: true
