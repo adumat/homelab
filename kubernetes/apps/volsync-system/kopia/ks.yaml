@@ -7,6 +7,7 @@ metadata:
 spec:
   components:
     - ../../../../components/oidc-auth
+    - ../../../../components/parked
   # No dependsOn volsync any more: this is a read-only browser for the retired
   # repository at /mnt/safe/backups/volsync, and it never needed the operator -
   # the "volsync" hostname/username in its config JSON is kopia source metadata,

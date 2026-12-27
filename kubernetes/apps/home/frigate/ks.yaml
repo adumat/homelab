@@ -9,6 +9,7 @@ spec:
   components:
     - ../../../../components/kopiur
     - ../../../../components/gpu
+    - ../../../../components/parked
   path: ./kubernetes/apps/home/frigate/app
   sourceRef:
     kind: GitRepository
