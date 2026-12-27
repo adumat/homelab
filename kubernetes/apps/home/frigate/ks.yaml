@@ -7,6 +7,7 @@ metadata:
   namespace: &namespace home
 spec:
   components:
+    - ../../../../components/nfs-scaler
     - ../../../../components/kopiur
     - ../../../../components/gpu
     - ../../../../components/parked
@@ -37,6 +38,7 @@ spec:
         kind: Secret
     substitute:
       APP: *app
+      NFS_SERVER: shuckle.lan
       KOPIUR_CAPACITY: 5Gi
       CRON_EXPRESSION: '20 1 * * *'
   targetNamespace: *namespace

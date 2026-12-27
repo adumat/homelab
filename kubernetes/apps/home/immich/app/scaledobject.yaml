@@ -1,0 +1,29 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/keda.sh/scaledobject_v1alpha1.json
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: immich-server
+spec:
+  advanced:
+    restoreToOriginalReplicaCount: true
+  pollingInterval: 30
+  cooldownPeriod: 60
+  minReplicaCount: 0
+  maxReplicaCount: 1
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: immich-server
+  triggers:
+    - type: prometheus
+      metadata:
+        serverAddress: http://prometheus-operated.observability.svc.cluster.local:9090
+        # Same trigger as components/nfs-scaler, which explains it. immich is
+        # not scaled by that component because it targets a Deployment named
+        # ${APP}, and immich's is immich-server.
+        query: >-
+          max(max_over_time(probe_success{job="probe/observability/nfs",instance="shuckle.lan:2049"}[3m]))
+          or vector(1)
+        threshold: "1"
+        ignoreNullValues: "0"

@@ -10,6 +10,7 @@ spec:
     labels:
       app.kubernetes.io/name: *app
   components:
+    - ../../../../components/nfs-scaler
     - ../../../../components/kopiur
   interval: 1h
   path: ./kubernetes/apps/home/home-assistant/app
@@ -23,6 +24,7 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      NFS_SERVER: shuckle.lan
       KOPIUR_CAPACITY: 10Gi
       CRON_EXPRESSION: '10 1 * * *'
     substituteFrom:

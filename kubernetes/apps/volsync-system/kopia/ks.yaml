@@ -6,6 +6,7 @@ metadata:
   name: kopia
 spec:
   components:
+    - ../../../../components/nfs-scaler
     - ../../../../components/oidc-auth
     - ../../../../components/parked
   # No dependsOn volsync any more: this is a read-only browser for the retired
@@ -26,6 +27,7 @@ spec:
         kind: Secret
     substitute:
       APP: kopia
+      NFS_SERVER: shuckle.lan
       OIDC_ROUTE: kopia
   prune: true
   sourceRef:
