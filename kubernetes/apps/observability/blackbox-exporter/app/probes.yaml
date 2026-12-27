@@ -12,7 +12,6 @@ spec:
     staticConfig:
       static:
         - donkey.lan
-        - elizabeth.lan
         - shuckle.lan
 ---
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/monitoring.coreos.com/probe_v1.json
@@ -27,7 +26,6 @@ spec:
   targets:
     staticConfig:
       static:
-        - elizabeth.lan:2049
         - shuckle.lan:2049
 ---
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/monitoring.coreos.com/probe_v1.json

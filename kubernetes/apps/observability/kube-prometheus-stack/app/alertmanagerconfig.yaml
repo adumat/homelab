@@ -24,14 +24,6 @@ spec:
           - name: alertname
             value: InfoInhibitor
             matchType: =
-      - receiver: "null"
-        matchers:
-          - name: alertname
-            value: NodeDiskIOSaturation
-            matchType: =
-          - name: instance
-            value: elizabeth.lan:9100
-            matchType: =
       # Info alerts are inventory, not incidents, and they drown the ones that
       # are: MiroirVolumeRemoteConsumer alone holds 14 series firing
       # continuously, so a 12h repeatInterval turned Pushover into noise nobody

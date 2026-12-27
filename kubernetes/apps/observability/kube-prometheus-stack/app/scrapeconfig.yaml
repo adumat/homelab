@@ -8,7 +8,6 @@ spec:
   staticConfigs:
     - targets:
         - donkey.lan:9100
-        - ${SECRET_NAS_NAME}:9100
   metricsPath: /metrics
   relabelings:
     - action: replace
