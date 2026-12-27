@@ -141,14 +141,15 @@ Available in every Kustomization that does `substituteFrom`:
 
 ## Components
 
-Four, under `kubernetes/components/`. Added to `spec.components` in a `ks.yaml`.
+Under `kubernetes/components/`. Added to `spec.components` in a `ks.yaml`.
 
 | Component | Consumers | Purpose |
 |---|---|---|
 | `common` | 15 (in namespace `kustomization.yaml` files, not in `ks.yaml`) | creates the Namespace, Flux alerts, the app-template `OCIRepository`, the SOPS secret |
 | `persistence` | 18 | PVC + VolSync `ReplicationSource`/`Destination` |
 | `oidc-auth` | 14 | OIDC `SecurityPolicy` + the client's `ExternalSecret` |
-| `nfs-scaler` | 11 | KEDA `ScaledObject` that scales elizabeth's NFS consumers to zero when NFS is unhealthy |
+| `nfs-scaler` | 17 | KEDA `ScaledObject` that parks an app while its NFS server (`NFS_SERVER`, no default) fails blackbox-exporter's port-2049 probe for 3 minutes |
+| `parked` | temporary | pins every `ScaledObject` of the app at zero replicas; list it after `nfs-scaler` |
 
 `common` is a special case: it lives in the namespace's `kustomization.yaml`, and the
 `Namespace` it contains has `name: _`, renamed by the parent kustomization's `namespace:`
@@ -396,6 +397,23 @@ Kustomization fails on `OIDC_ROUTE`.
 HTTPRoute to attach to. They usually match, but not for chart-generated routes
 (`kube-prometheus-stack-alertmanager`, `victoria-logs-server`) nor
 for `home-assistant-code`.
+
+### A child Kustomization's `spec.patches` is silently replaced
+
+`kubernetes/flux/cluster/ks.yaml` patches **every** child Kustomization to inject the
+HelmRelease defaults (timeout, retry strategy), and it does so by setting `spec.patches`. In a
+merge patch a list is replaced, not appended, so any `patches:` written in an app's `ks.yaml`
+is dropped on apply. No error, no event: the live Kustomization simply shows only the global
+entry.
+
+Hit 2026-12-27: a KEDA pause written as a per-app `spec.patches` entry vanished, and resuming the
+Kustomizations woke 20 Deployments that were meant to stay down. `flux build kustomization
+--kustomization-file` renders the per-app patch fine, because it never sees the parent's patch —
+compare against `kubectl get ks <app> -o yaml`, not a local render. `flate` ignores
+`spec.patches` entirely.
+
+Put per-app changes in a component (`spec.components` is not touched) or in the app's own
+`app/kustomization.yaml`.
 
 ### `${VAR:=default}` cannot be used in pattern-validated fields
 
@@ -898,8 +916,9 @@ may be minutes later in a different operation. Always check before starting:
 kubectl get pvc <app> -n <ns> -o jsonpath='{.metadata.deletionTimestamp}'   # must be empty
 ```
 
-**2. KEDA restarts the app even with the HelmRelease suspended.** Eight apps carry
-`components/nfs-scaler`, whose `ScaledObject` (min 0 / max 1) will scale a Deployment back to 1
+**2. KEDA restarts the app even with the HelmRelease suspended.** Every app with
+`components/nfs-scaler` (and immich and tdarr, which hand-write theirs) has a `ScaledObject`
+whose `ScaledObject` (min 0 / max 1) will scale a Deployment back to 1
 regardless of `flux suspend hr`. That both bypasses any verification gate and holds the PVC open
 so it cannot be deleted. Pause it explicitly, and unpause on every exit path:
 
@@ -908,8 +927,9 @@ kubectl annotate scaledobject <app> -n <ns> autoscaling.keda.sh/paused-replicas=
 kubectl annotate scaledobject <app> -n <ns> autoscaling.keda.sh/paused-replicas-
 ```
 
-Affected: every app whose `ks.yaml` lists `components/nfs-scaler` — the ones that still mount
-from elizabeth (`qbittorrent`, `radarr`, `sonarr`, `jellyfin` and the rest of the media stack).
+Affected: every app whose `ks.yaml` lists `components/nfs-scaler`, plus immich and tdarr. To keep
+an app down for longer than one operation, add `components/parked` to its `ks.yaml` instead: the
+annotation then comes from git and survives reconciles.
 
 **3. Verify with a per-file checksum manifest, and wait for the pod to finish.** A `du` total or
 a directory listing proves nothing — a populator PVC binds and mounts happily while empty. Run
@@ -1246,7 +1266,7 @@ recognise it, because it shows up disguised as something else.
 
 It applies to **elizabeth only**. shuckle (TrueNAS) serves immich, paperless, romm, frigate's
 recordings, Home Assistant's backups, the kopia browser and filebrowser from ZFS, whose file IDs
-are stable, so those apps carry no `nfs-scaler` and `NfsScalerCoverageGap` ignores them.
+are stable.
 
 **What happens.** `/mnt/user` is shfs, Unraid's FUSE layer, and it does not hand out stable
 inode numbers. When shfs reassigns the fileid for a path an NFS client has cached, the client
@@ -1287,8 +1307,8 @@ writer.
 raising `spec.bootstrap.failurePolicy.activeDeadlineSeconds`. The backend is not slow; the
 mover never started. Read the mover pod's events, not the ClusterRepository condition.
 
-⚠️ **The movers are Jobs, so `nfs-scaler` cannot cover them.** KEDA scales Deployments to zero;
-a Job has nothing to scale. The 14 scaler-covered apps self-heal, Jobs do not. This is why the
+⚠️ **NFS-mounting Jobs are the worst case.** A Deployment can at least be bounced; a Job's pod
+simply fails. This is why the
 kopiur repository moved to garage S3 (`ClusterRepository/garage`) on 2026-10-03. The retired NFS
 repository `nas` was removed from git on 2026-10-28, because its hourly catalog-discovery Job kept
 dying on stale handles and paging; its data is archived on shuckle at `/mnt/safe/backups/archive/kopiur`,
@@ -1310,16 +1330,6 @@ mise exec -- kubectl describe pod <pod> -n <ns> | grep -iA3 'mount\|stale'
 mise exec -- kubectl logs <pod> -n <ns> --previous | grep -i 'stale\|input/output error'
 ```
 
-NFS health as seen from the cluster comes from **`nfs-stale-exporter`**
-(`observability/nfs-stale-exporter`, own public repo + Helm chart). A DaemonSet statfs's every
-kubelet NFS **volume root** on each node and exports `nfs_mount_stale{pod_uid,...}` plus
-`nfs_server_reachable{server}`. A TCP probe on port 2049 is not enough on its own: the server
-answers while the handle is dead, which is the whole failure mode. It replaced `nfs-canary` on
-2026-08-22 (single replica, segfaulted 41 times in 22h, and blind to per-pod staleness).
-
-Prometheus joins the pod UID to an app (`nfs:mount_stale:app`) and alerts with
-`NfsMountStale` (2m, expected to self-resolve) and `NfsMountStaleUnrecovered` (20m, pages).
-
 **How to recover today.** Recreate the pod so the kubelet remounts:
 
 ```bash
@@ -1333,18 +1343,10 @@ once the node's NFS client state is poisoned — see the `fileid changed` case a
 replacement pod's fresh mount is stale on its first `stat`. Then the sequence is: cordon the
 node so the workload lands elsewhere, confirm it succeeds there, and reboot the bad node.
 
-**Recovery is automatic.** The `nfs-scaler` component — on every app that mounts from
-elizabeth — scales an app to zero when either elizabeth is unreachable or that app's own mount has been
-stale for 5 minutes, then back up, which is what forces a clean remount. Scaling to zero *is*
-the pod deletion above, so no controller holds delete permissions.
-
-⚠️ The trigger's two terms default in opposite directions on purpose: reachability fails
-**open** (`or vector(1)`), staleness fails **closed** (`or vector(0)`). Treating absent
-reachability as "server down" would park the apps, unmount their volumes, remove the series
-cluster-wide, and nothing could scale them back.
-
-`NfsScalerCoverageGap` fires when an app mounts NFS from elizabeth but has no ScaledObject — the August 2026
-incident hit metube and pyload-ng precisely because nobody had opted them in.
+**Nothing recovers it automatically.** `nfs-scaler` only parks an app while its server fails the
+port-2049 probe, and a stale handle is exactly the case where the server still answers. Stale
+detection (`nfs-stale-exporter` and its alerts) was removed on 2026-12-27, with elizabeth's
+consumers about to move to shuckle.
 
 **Mount configuration.** `/etc/nfsmount.conf` is globally overwritten by
 `kubernetes/talos/patches/global/machine-files.yaml`: `nfsvers=4.2`, `soft`, `timeo=50`,
