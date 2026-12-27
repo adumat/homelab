@@ -35,7 +35,7 @@ spec:
         kind: Secret
     substitute:
       APP: *app
-      NFS_SERVER: elizabeth.lan
+      NFS_SERVER: shuckle.lan
       KOPIUR_CAPACITY: 5Gi
       CRON_EXPRESSION: '50 1 * * *'
   prune: true

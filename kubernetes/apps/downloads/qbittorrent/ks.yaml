@@ -29,7 +29,7 @@ spec:
         kind: Secret
     substitute:
       APP: *app
-      NFS_SERVER: elizabeth.lan
+      NFS_SERVER: shuckle.lan
       OIDC_ROUTE: *app
       CRON_EXPRESSION: '0 0 * * *'
   prune: true

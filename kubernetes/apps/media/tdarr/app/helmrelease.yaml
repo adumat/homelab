@@ -228,13 +228,13 @@ spec:
       # Do NOT replace these with the whole /mnt/user/media the way jellyfin does.
       film:
         type: nfs
-        server: elizabeth.lan
-        path: /mnt/user/media/Film
+        server: shuckle.lan
+        path: /mnt/media/library/Film
         globalMounts:
           - path: /media/Film
       series:
         type: nfs
-        server: elizabeth.lan
-        path: /mnt/user/media/Serie TV
+        server: shuckle.lan
+        path: /mnt/media/library/Serie TV
         globalMounts:
           - path: /media/Serie TV

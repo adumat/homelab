@@ -96,8 +96,8 @@ spec:
     persistence:
       documents:
         type: nfs
-        server: elizabeth.lan
-        path: /mnt/user/media/criork
+        server: shuckle.lan
+        path: /mnt/media/library/criork
         globalMounts:
           - path: /documents
             readOnly: true

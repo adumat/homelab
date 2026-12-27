@@ -110,7 +110,7 @@ spec:
       # hardlinks, so it has no reason to see the whole media share.
       downloads:
         type: nfs
-        server: elizabeth.lan
-        path: /mnt/user/media/Manga
+        server: shuckle.lan
+        path: /mnt/media/library/Manga
         globalMounts:
           - path: /home/suwayomi/.local/share/Tachidesk/downloads

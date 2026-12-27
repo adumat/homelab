@@ -10,7 +10,7 @@ spec:
     labels:
       app.kubernetes.io/name: *app
   components:
-    # The committee's documents come over NFS from elizabeth.
+    # The committee's documents come over NFS from shuckle.
     - ../../../../components/nfs-scaler
     - ../../../../components/parked
   dependsOn:
@@ -23,7 +23,7 @@ spec:
   postBuild:
     substitute:
       APP: *app
-      NFS_SERVER: elizabeth.lan
+      NFS_SERVER: shuckle.lan
     substituteFrom:
       - name: cluster-secrets
         kind: Secret
