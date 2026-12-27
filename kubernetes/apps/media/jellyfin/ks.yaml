@@ -13,7 +13,6 @@ spec:
     - ../../../../components/nfs-scaler
     - ../../../../components/kopiur
     - ../../../../components/gpu
-    - ../../../../components/parked
   interval: 1h
   path: ./kubernetes/apps/media/jellyfin/app
   dependsOn:
