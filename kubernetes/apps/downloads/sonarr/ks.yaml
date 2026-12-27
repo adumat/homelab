@@ -33,6 +33,7 @@ spec:
         kind: Secret
     substitute:
       APP: *app
+      NFS_SERVER: elizabeth.lan
       OIDC_ROUTE: *app
       KOPIUR_CAPACITY: 2Gi
       CRON_EXPRESSION: '10 0 * * *'

@@ -1,0 +1,42 @@
+# doco-cd for shuckle, installed as a TrueNAS custom app (Apps > Discover >
+# Install via YAML, or `midclt call app.create` with custom_compose_config_string).
+#
+# Not run by bootstrap.sh: TrueNAS has no login user with Docker access and the
+# middleware owns the compose project, so this file is pasted, not executed in
+# place. A Renovate bump here does NOT reach the host on its own - update the
+# app with the new file.
+#
+# POLL_CONFIG is inline because a custom app has no repo checkout to bind-mount
+# a poll file from. The two tokens live in a root-only file on the pool, so they
+# stay out of the app's stored configuration.
+services:
+  doco-cd:
+    image: ghcr.io/kimdre/doco-cd:0.141.0
+    container_name: doco-cd-shuckle
+    restart: unless-stopped
+    ports:
+      - "9120:9120"
+    # GIT_ACCESS_TOKEN and SECRET_PROVIDER_ACCESS_TOKEN, mode 0600, owner root
+    env_file: /mnt/safe/apps/doco-cd/.env
+    environment:
+      TZ: Europe/Rome
+      SECRET_PROVIDER: bitwarden_sm
+      SECRET_PROVIDER_API_URL: https://vault.bitwarden.eu/api
+      SECRET_PROVIDER_IDENTITY_URL: https://vault.bitwarden.eu/identity
+      POLL_CONFIG: |
+        - url: https://github.com/adumat/homelab.git
+          reference: refs/heads/main
+          interval: 180
+          target: shuckle
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - data:/data
+    healthcheck:
+      test: ['CMD', '/doco-cd', 'healthcheck']
+      start_period: 15s
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  data:

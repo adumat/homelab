@@ -231,6 +231,6 @@ spec:
             app:
               - path: /data/local
       media:
-        existingClaim: paperless-media
+        existingClaim: paperless-library
         globalMounts:
           - path: /data/paperless

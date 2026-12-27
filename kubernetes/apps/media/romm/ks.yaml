@@ -30,6 +30,7 @@ spec:
         kind: Secret
     substitute:
       APP: *app
+      NFS_SERVER: shuckle.lan
       KOPIUR_CAPACITY: 2Gi
       # No KOPIUR_PUID/PGID override on purpose - the default 1000 is correct.
       # romm's CONTAINER runs as root, but every file on the volume is owned by

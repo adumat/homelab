@@ -15,15 +15,15 @@ spec:
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: immich-photos
+  name: immich-library
 spec:
   capacity:
     storage: 1Mi
   accessModes:
     - ReadWriteMany
   nfs:
-    server: elizabeth.lan
-    path: /mnt/user/immich
+    server: shuckle.lan
+    path: /mnt/safe/apps/immich
   mountOptions:
     - nfsvers=4.2
     - soft
@@ -34,9 +34,9 @@ spec:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: immich-photos
+  name: immich-library
 spec:
-  volumeName: immich-photos
+  volumeName: immich-library
   storageClassName: ""
   accessModes:
     - ReadWriteMany

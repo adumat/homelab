@@ -10,8 +10,8 @@ spec:
     labels:
       app.kubernetes.io/name: *app
   components:
-    - ../../../../components/kopiur
     - ../../../../components/nfs-scaler
+    - ../../../../components/kopiur
     - ../../../../components/parked
   interval: 1h
   path: ./kubernetes/apps/services/filebrowser/app
@@ -26,6 +26,7 @@ spec:
         kind: Secret
     substitute:
       APP: *app
+      NFS_SERVER: shuckle.lan
       KOPIUR_CAPACITY: 1Gi
       CRON_EXPRESSION: '0 1 * * *'
   prune: true

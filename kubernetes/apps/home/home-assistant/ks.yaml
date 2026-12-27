@@ -24,6 +24,7 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      NFS_SERVER: shuckle.lan
       KOPIUR_CAPACITY: 10Gi
       CRON_EXPRESSION: '10 1 * * *'
     substituteFrom:

@@ -6,5 +6,5 @@ resources:
   - ./httproute.yaml
   - ./ocirepository.yaml
   - ./pvc.yaml
-  - ./externalsecret.yaml
   - ./scaledobject.yaml
+  - ./externalsecret.yaml

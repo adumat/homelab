@@ -6,15 +6,15 @@ metadata:
 spec:
   allowedNamespaces:
     all: true
-  # S3 rather than NFS: movers are Jobs, which nfs-scaler cannot recover, so a
-  # stale NFS handle on the node a mover lands on fails that backup outright.
+  # S3 rather than NFS: movers are Jobs, which no scaler can park, so an NFS
+  # fault on the node a mover lands on fails that backup outright.
   #
   # No `auth` block: the AWS_* keys live in the password Secret, which is the
   # one the mover loads with envFrom.
   backend:
     s3:
       bucket: kopiur
-      endpoint: elizabeth.lan:3900
+      endpoint: shuckle.lan:3900
       # Must match garage.toml's s3_region; garage rejects any other SigV4 scope.
       region: us-east-1
       tls:

@@ -99,7 +99,7 @@ spec:
             subPath: config
       library:
         type: nfs
-        server: elizabeth.lan
-        path: /mnt/user/media/romm
+        server: shuckle.lan
+        path: /mnt/safe/apps/romm
         globalMounts:
           - path: /romm/library

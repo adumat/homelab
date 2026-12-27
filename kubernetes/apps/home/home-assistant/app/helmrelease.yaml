@@ -198,7 +198,7 @@ spec:
                 readOnly: true
       media:
         type: nfs
-        server: elizabeth.lan
-        path: /mnt/user/backups/home-assistant
+        server: shuckle.lan
+        path: /mnt/safe/backups/home-assistant
         globalMounts:
           - path: /config/backups

@@ -10,7 +10,6 @@ source "${REPO_ROOT}/scripts/lib/common.sh"
 # Map hostnames to doco-cd profiles
 declare -A HOST_PROFILES=(
     [donkey]=donkey
-    [elizabeth]=elizabeth
     [navi]=navi
 )
 

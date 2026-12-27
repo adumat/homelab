@@ -38,7 +38,7 @@ metadata:
 spec:
   staticConfigs:
     - targets:
-        - ${SECRET_NAS_NAME}:3903
+        - shuckle.lan:3903
   metricsPath: /metrics
   authorization:
     type: Bearer
@@ -65,7 +65,7 @@ spec:
   staticConfigs:
     - targets:
         - donkey.lan:9120
-        - ${SECRET_NAS_NAME}:9120
+        - shuckle.lan:9120
         - navi.lan:9120
   metricsPath: /metrics
   relabelings:

@@ -14,10 +14,8 @@ services:
       - '3903:3903'   # admin + /metrics
     volumes:
       - ./garage.toml:/etc/garage.toml:ro
-      # a direct array-disk path, not /mnt/user - see garage.toml
-      - /mnt/disk2/appdata/garage:/var/lib/garage/meta
-      # data on the no-cache backups share; garage checksums its own data blocks
-      - /mnt/user/backups/garage:/var/lib/garage/data
+      - /mnt/safe/backups/garage-meta:/var/lib/garage/meta
+      - /mnt/safe/backups/garage-data:/var/lib/garage/data
 
   # Garage ships no web UI; this is the community one. Note the Docker Hub tag is
   # "1.1.0" while the GitHub release is "v1.1.0" - the v-prefixed tag does not

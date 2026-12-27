@@ -19,30 +19,17 @@ spec:
     - type: prometheus
       metadata:
         serverAddress: http://prometheus-operated.observability.svc.cluster.local:9090
-        # Two independent conditions, ANDed by multiplication:
-        #  1. elizabeth is reachable at all, and
-        #  2. THIS app's own kernel mounts are not stale.
+        # Parks the app while its NFS server is down, and brings it back once the
+        # server answers again: restarting is what gives the pod a clean mount.
         #
-        # Both come from nfs-stale-exporter, which probes from every node. It
-        # replaced nfs-canary (a single replica that segfaulted 41 times in 22h)
-        # on 2026-08-22.
+        # ⚠️ Fails OPEN (`or vector(1)`). An absent series means the probe itself
+        # is missing, not that the server is down: parking on "unknown" would
+        # stop every consumer whenever blackbox-exporter restarts.
         #
-        # ⚠️ The two terms default in OPPOSITE directions, deliberately.
-        # Reachability fails OPEN (`or vector(1)`): an absent series means
-        # "unknown", and treating unknown as "server down" parks the apps,
-        # unmounts their volumes, removes the series cluster-wide and nothing can
-        # ever scale them back. Staleness fails CLOSED (`or vector(0)` = not
-        # stale) because absence there means the pod is already gone, which is
-        # exactly what recovery just did.
-        #
-        # max() not min() on reachability: one node failing to reach elizabeth is
-        # a node fault, not a server outage, and must not park every app.
-        # Unscoped because this cluster has a single NFS server.
-        #
-        # min_over_time is the grace period - stale for the whole 5m window
-        # before anything acts, so NfsMountStale reaches a human first.
+        # max_over_time over 3m against the probe's 60s interval: one failed
+        # probe is a blip, three in a row is an outage.
         query: >-
-          (max(nfs_server_reachable) or vector(1))
-          * on() (1 - (max(min_over_time(nfs:mount_stale:app{app="${APP}"}[5m])) or vector(0)))
+          max(max_over_time(probe_success{job="probe/observability/nfs",instance="${NFS_SERVER}:2049"}[3m]))
+          or vector(1)
         threshold: "1"
         ignoreNullValues: "0"

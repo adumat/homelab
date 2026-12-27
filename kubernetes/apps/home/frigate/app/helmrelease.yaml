@@ -89,7 +89,7 @@ spec:
           - path: /dev/shm
       media:
         type: nfs
-        server: elizabeth.lan
-        path: /mnt/user/recordings
+        server: shuckle.lan
+        path: /mnt/safe/scratch/recordings
         globalMounts:
           - path: /media

@@ -1,5 +1,5 @@
-name: elizabeth-homelab
-working_dir: docker/elizabeth/
+name: shuckle-homelab
+working_dir: docker/shuckle/
 auto_discovery:
   enabled: true
   depth: 1

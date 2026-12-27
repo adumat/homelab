@@ -6,7 +6,7 @@ metadata:
   name: garage-postgresql
 spec:
   configuration:
-    endpointURL: http://elizabeth.lan:3900
+    endpointURL: http://shuckle.lan:3900
     destinationPath: s3://postgresql/
     # The garage-s3 secret already exists in this namespace, created for
     # immich-db. One secret serves both clusters; it is deliberately not

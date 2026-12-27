@@ -101,8 +101,8 @@ spec:
             subPath: repository.config
       repository:
         type: nfs
-        server: elizabeth.lan
-        path: /mnt/user/backups/volsync
+        server: shuckle.lan
+        path: /mnt/safe/backups/volsync
         globalMounts:
           - path: /repository
       tmpfs:
