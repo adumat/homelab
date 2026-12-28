@@ -17,7 +17,6 @@ spec:
   components:
     - ../../../../components/nfs-scaler
     - ../../../../components/kopiur
-    - ../../../../components/parked
   interval: 1h
   path: ./kubernetes/apps/media/komga/app
   dependsOn:
