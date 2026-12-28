@@ -13,7 +13,6 @@ spec:
     - ../../../../components/kopiur
     - ../../../../components/oidc-auth
     - ../../../../components/nfs-scaler
-    - ../../../../components/parked
   interval: 1h
   path: ./kubernetes/apps/downloads/metube/app
   dependsOn:
