@@ -13,7 +13,6 @@ spec:
     - ../../../../components/nfs-scaler
     - ../../../../components/kopiur
     - ../../../../components/oidc-auth
-    - ../../../../components/parked
   interval: 1h
   path: ./kubernetes/apps/downloads/sonarr/app
   dependsOn:
