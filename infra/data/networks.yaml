@@ -207,7 +207,7 @@ zones:
         mac: '84:d6:c5:58:d9:b0'
         ip: 10.1.30.50
       # Shelly relays (10.1.30.60-69)
-      - name: christmas-window-lights
+      - name: outdoor-power-outlet
         mac: '84:00:ec:0a:60:fc'
         ip: 10.1.30.60
     access:

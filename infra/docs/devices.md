@@ -57,6 +57,7 @@ Default VLAN — any untagged port gets untrusted by default.
 | LG Smart Dryer | 80:5b:65:67:16:b0 | — | WiFi PT | |
 | dreame vacuum | 70:c9:32:44:77:59 | — | WiFi P1 | |
 | SolarEdge inverter | 84:d6:c5:58:d9:b0 | 10.1.30.50 | Wired HPE port 16 | |
+| Outdoor power outlet (Shelly 1 Mini Gen3) | 84:00:ec:0a:60:fc | 10.1.30.60 | WiFi | Window Christmas lights; generic outdoor socket |
 
 ### Shared devices (10.1.30.20-29 — accessible from Guest VLAN)
 
