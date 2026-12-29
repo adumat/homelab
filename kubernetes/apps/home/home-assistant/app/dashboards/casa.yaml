@@ -346,6 +346,14 @@ views:
             tap_action:
               action: toggle
           - type: custom:mushroom-template-card
+            entity: switch.outdoor_power_outlet
+            primary: Presa esterna
+            secondary: "{{ 'Accesa' if is_state(entity, 'on') else 'Spenta' }}"
+            icon: mdi:power-socket-eu
+            color: "{{ 'amber' if is_state(entity, 'on') else 'disabled' }}"
+            tap_action:
+              action: toggle
+          - type: custom:mushroom-template-card
             entity: switch.christmas_decorations
             primary: Natale
             secondary: "{{ 'Acceso' if is_state(entity, 'on') else 'Spento' }}"

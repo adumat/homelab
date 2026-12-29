@@ -842,3 +842,11 @@ views:
             name: Pulsante
           - entity: sensor.power_sockets_power_sockets_uptime
             name: Attivo da
+
+      # --- Outdoor Power Outlet (Shelly 1 Mini Gen3, no metering) ---
+      - type: markdown
+        content: "# Presa esterna"
+      - type: tile
+        entity: switch.outdoor_power_outlet
+        name: Presa esterna
+        icon: mdi:power-socket-eu
