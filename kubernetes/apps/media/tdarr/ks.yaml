@@ -12,7 +12,6 @@ spec:
   components:
     - ../../../../components/kopiur
     - ../../../../components/oidc-auth
-    - ../../../../components/parked
   interval: 1h
   path: ./kubernetes/apps/media/tdarr/app
   dependsOn:
