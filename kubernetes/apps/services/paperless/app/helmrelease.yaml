@@ -46,6 +46,9 @@ spec:
               PAPERLESS_ACCOUNT_ALLOW_SIGNUPS: "false"
               PAPERLESS_SOCIALACCOUNT_ALLOW_SIGNUPS: "true"
               PAPERLESS_SOCIALACCOUNT_AUTO_SIGNUP: "true"
+              # Applied once, when a user is created at first login. Every guest gets
+              # this group, so it must never carry household or user-admin rights.
+              PAPERLESS_SOCIAL_ACCOUNT_DEFAULT_GROUPS: default
               PAPERLESS_SOCIALACCOUNT_EMAIL_AUTHENTICATION: "true"
               PAPERLESS_ACCOUNT_DEFAULT_HTTP_PROTOCOL: "https"
               PAPERLESS_OCR_USER_ARGS: '{"invalidate_digital_signatures": true}'
