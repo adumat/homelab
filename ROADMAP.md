@@ -2909,3 +2909,37 @@ already cover the whole pipeline.
 - [ ] Improve Home Assistant dashboard
 - [ ] Add Syncthing
 - [ ] Review and merge `mise-upgrade-dependencies` branch (mise upgrades + Romm removal)
+
+- [ ] #fisico **Server-room ventilation (under the stairs), driven by `intercom-controller`.**
+      Two ARCTIC P14 Pro PST in the drywall: intake low, exhaust high, on opposite sides. The
+      remaining P14 Pro from the 5-pack (bought 2026-12-30) go in shuckle's case: front intake,
+      top exhaust; the existing F12 PWM PST is the rear exhaust; one P14 Pro spare. A 120 mm
+      fan for the HDD cage is deferred until disk temperatures under load say it is needed.
+
+      Wiring on the KC868-A6 (pin map from KinCony's forum tid=1962, not yet checked against
+      the board):
+      - 12 V from the board's own supply (illuburg UF-15V12P, 12 V 15 W), through a 1 A
+        inline fuse so a short on a long run cannot take the doorbell down
+      - PWM on **GPIO13** (the "extend serial" header) through a BC547: collector to both
+        fans' PWM lines, base via 1 kΩ, emitter to ground. **Not GPIO12**: it is a strapping
+        pin and the fan's internal pull-up would hold it high at boot. With the transistor
+        off (ESP dead or booting) the fans run at full speed, the safe failure
+      - tach on **GPIO32/IO-1** and **GPIO33/IO-2**, whose on-board pull-ups suit open-collector
+        tach over a long run
+      - ~5 m per fan over Cat6 (owned), joined with screw terminals: one pair each doubled for
+        12 V and ground, PWM and tach each paired with a ground
+
+      ESPHome (`esphome/devices/intercom-controller.yaml`): 25 kHz LEDC output, inverted for
+      the transistor; a fan entity for manual control; two pulse counters with a glitch filter;
+      an on-device curve on the existing `rack_temperature` BME280 so it works without HA.
+      Cap the duty at **70%**: each P14 Pro draws 4.2 W at full speed, which leaves too little
+      of the 15 W supply. The P14 Pro stops below 5% PWM, so the curve can switch them off
+      when the room is cool; a stall alert must fire only when a fan is commanded on and
+      reads 0 rpm.
+
+      Still to buy (amazon.it prices 2026-12-30): 4× 140 mm metal grilles with rubber screws
+      (B0G5XS4H1K, €19.89), 2× 140 mm magnetic dust filters for the intake grille
+      (B07YYWV96W, €7.50), inline 5×20 fuse holders with fuses (B07X8WL5TC, €9.99), female-
+      female Dupont jumpers for the GPIO13 header (B0H6DZT6YN, €8.99). Already owned:
+      perfboard, resistors, BC547, screw terminals, Cat6. Before drilling, check the wall for
+      cables, pipes and studs.
