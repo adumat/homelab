@@ -302,6 +302,13 @@ identity_providers:
         rules:
           - policy: 'one_factor'
             subject: ['group:users', 'group:external_users']
+      # Guests are admitted one by one: paperless holds household paperwork, so
+      # joining external_users must not be enough to reach it.
+      paperless:
+        default_policy: 'deny'
+        rules:
+          - policy: 'one_factor'
+            subject: ['group:users', 'user:giorgio']
 
     claims_policies:
       # kube-apiserver validates the ID token and CANNOT call userinfo, so groups
@@ -814,7 +821,7 @@ identity_providers:
         client_name: 'Paperless'
         client_secret: '{{ secret "/secrets/oidc/paperless" }}'
         public: false
-        authorization_policy: 'household'
+        authorization_policy: 'paperless'
         claims_policy: 'standard'
         # django-allauth sends credentials in the POST body, same as headlamp:
         #   invalid_client ... "'token_endpoint_auth_method' method
