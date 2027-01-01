@@ -98,7 +98,7 @@ server_groups:
         ip: "$nas_ip"
         mac: "$nas_mac"
         type: "nas"
-        auto_wake_on_crash: false  # shuckle is kept off on purpose; true wakes it within minutes
+        auto_wake_on_crash: true
 
   - name: "Kubernetes Control Plane"
     priority: 2
