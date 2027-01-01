@@ -2493,6 +2493,29 @@ audit. Every dashboard was green throughout, because nothing was looking.
       memory, disk and uptime are invisible on the host that serves **PXE**. Nothing would report
       it filling its disk until a rebuild failed. Install it and add `navi.lan:9100` to the
       existing ScrapeConfig
+- [ ] **shuckle is observed only from the outside.** Today Prometheus sees its blackbox probes
+      (host and `:2049`), garage `:3903` and doco-cd `:9120`, and nothing else: no host metrics,
+      no disk health, no pool state, no fans. elizabeth had a node-exporter, an alertmanager
+      route and a silence-operator entry; none of that moved to shuckle. TrueNAS's own
+      Reporting has no fan graphs and no alert on disk attributes, so it cannot fill the gap.
+      - **Fans:** the `nct6775` driver ships with TrueNAS but is not loaded on boot. Load it
+        with a Post Init command (`modprobe nct6775`, System → Advanced → Init/Shutdown
+        Scripts), which survives upgrades. It reads the B760's nct6798: on 2027-01-01 fan1
+        363 rpm (F12, CHA_FAN1), fan2 739 (CPU), fan4 724 (P14 Pro, CHA_FAN2); mapping
+        inferred, confirm by unplugging one. Only one P14 Pro of the pair reports: the PST
+        passthrough carries no tach
+      - **node-exporter** as a compose stack under `docker/shuckle/`, deployed by doco-cd like
+        garage, and `shuckle.lan:9100` in the `node-exporter` ScrapeConfig. Its hwmon collector
+        exposes the fans and temperatures once the driver is loaded; check whether its zfs
+        collector reports pool state from inside the container
+      - **smartctl-exporter** on shuckle, so the existing `SmartDevice*` rules in
+        `observability/smartctl-exporter` cover its four disks. Add a rule on
+        `UDMA_CRC_Error_Count` **increasing**, not on its value: the counter is lifetime and
+        already non-zero. Baseline 2027-01-01: ST8000 ZR15XSTW = 7, WD Red JEKV30XZ = 1, the
+        other two 0, all carried over from elizabeth
+      - **Alerts:** a fan at 0 rpm that was spinning (the P14 Pro stops below 5% PWM, so alert
+        on a drop, not on zero alone), pool not ONLINE, disk temperature. The server-room
+        ventilation item under Loose ends needs the same stall alert, on ESPHome data
 - [ ] **No container-level metrics on any of the three** — cAdvisor or equivalent. Container
       up/down, restart counts and per-container resource use are all unobserved. A restart-rate
       alert alone would have caught navi in minutes instead of 4.5 days
