@@ -109,6 +109,10 @@
         "ghcr.io/home-operations/charts/kopiur",
         "ghcr.io/prometheus-community/charts/kube-prometheus-stack",
         "mirror.gcr.io/envoyproxy/gateway-helm",
+        // A broken NUT leaves the UPS unmonitored, so a blackout cuts power to
+        // every node mid-write. Compose files get no Konflate or Image Pull
+        // evidence. Digest-pinned and in no stack group, so only listed here.
+        "instantlinux/nut-upsd",
         "/siderolabs/installer/",
         "/siderolabs/talosctl/",
       ],
